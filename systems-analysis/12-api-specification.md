@@ -7,7 +7,7 @@ Refresh-token handling differs by client: a cookie on web, the request body on m
 ## 12.1 Conventions
 
 - **Pagination:** `?page=0&size=20&sort=dueAt,asc`. The response wraps results as `{ "items": [...], "page": 0, "size": 20, "totalItems": 57 }`. The maximum size is 100.
-- **Partial updates:** PATCH with only the changed fields. PUT is used only for the idempotent task–event link; full-replace PUT on resources is dropped, removing the PUT/PATCH duplication in the source spec.
+- **Partial updates:** PATCH with only the changed fields. PUT is used only for the idempotent task–event link; full-replace PUT on resources is dropped, so each resource has a single update method.
 - **Concurrency:** responses carry an `ETag`. A PATCH may send `If-Match`; a stale version returns 412. This prepares for offline sync in 3.0.
 - **Status codes:** 200, 201 (+ Location), 204, 400 malformed, 401 unauthenticated, 403 forbidden action, 404 not found or not yours, 409 conflict, 412 precondition failed, 422 validation, 429 rate limit, 500.
 - **Errors:** `{ timestamp, status, error, message, details[{field, message}], path, requestId }`.
@@ -73,7 +73,7 @@ Refresh-token handling differs by client: a cookie on web, the request body on m
   "date": "2026-11-08",
   "timezone": "Africa/Johannesburg",
   "tasks": { "dueToday": 3, "completedToday": 1, "overdue": 1 },
-  "todayTasks": [{ "id": "…", "title": "Submit IFM report", "priority": "HIGH", "dueAt": "2026-11-08T16:00:00+02:00", "status": "TODO" }],
+  "todayTasks": [{ "id": "…", "title": "Submit assignment report", "priority": "HIGH", "dueAt": "2026-11-08T16:00:00+02:00", "status": "TODO" }],
   "upcomingEvents": [{ "id": "…", "title": "Study session", "startAt": "2026-11-08T09:00:00+02:00", "endAt": "2026-11-08T11:00:00+02:00" }],
   "upcomingReminders": [],
   "pinnedNotes": [{ "id": "…", "title": "Important information" }]

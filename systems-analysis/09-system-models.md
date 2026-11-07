@@ -1,6 +1,6 @@
 # 9. System models
 
-Five UML views describe Release 1.0, following the IFM3A diagram guides: use cases, conceptual classes, activity, sequence and state. Each model is traceable to requirements in Section 21. The use case diagram is drawn below; the other diagrams are written as Mermaid source so they can be edited in place and kept in the repo.
+Five UML views describe Release 1.0, in UML 2.5: use cases, conceptual classes, activity, sequence and state. Each model is traceable to requirements in Section 21. The use case diagram is drawn below; the other diagrams are written as Mermaid source so they can be edited in place and kept in the repo.
 
 ## 9.1 Use cases: identification, priority and packaging
 
@@ -42,7 +42,7 @@ The Registered User reaches every package; the line to a package stands for asso
 
 ## 9.2 Conceptual class diagram
 
-Classes were extracted from the requirements' nouns using Pressman's class types: *external entities* (Notification services), *things* (Task, Note, Category), *occurrences or events* (Event, Reminder, Notification), *roles* (User), and *structures* (RecurrenceRule). Persistence-only classes (tokens) are left out of the conceptual view.
+Classes were extracted from the requirements' nouns and grouped by class type: *external entities* (Notification services), *things* (Task, Note, Category), *occurrences or events* (Event, Reminder, Notification), *roles* (User), and *structures* (RecurrenceRule). Persistence-only classes (tokens) are left out of the conceptual view.
 
 ```mermaid
 classDiagram

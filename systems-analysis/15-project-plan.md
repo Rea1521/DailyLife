@@ -1,10 +1,10 @@
 # 15. Project plan
 
-Release 1.0 is estimated at 454 hours including contingency. At a realistic 12–15 hours a week alongside full-time work, that is about 37 weeks: a target of 1 August 2027, not the 16 weeks in the source plan. The 16-week plan covered all eight modules for a full-time developer; this one covers Release 1.0 only.
+Release 1.0 is estimated at 454 hours including contingency. At a realistic 12–15 hours a week alongside full-time work, that is about 37 weeks: a target of 1 August 2027 for Release 1.0 alone.
 
 ## 15.1 Process model
 
-**Incremental delivery with lightweight Scrum/Kanban** (Pressman: incremental model + agile practices). Each increment is a vertical slice: backend, web UI and tests for one module, deployed to staging. Work runs in 2-week sprints on a GitHub Projects board (Backlog → Ready → In progress → Review → Done) with a WIP limit of 2.
+**Incremental delivery with lightweight Scrum/Kanban** (an incremental process model with agile practices). Each increment is a vertical slice: backend, web UI and tests for one module, deployed to staging. Work runs in 2-week sprints on a GitHub Projects board (Backlog → Ready → In progress → Review → Done) with a WIP limit of 2.
 
 - **Sprint planning (30 min):** choose issues to fit the measured velocity.
 - **Sprint review:** demo to one tester and record feedback as issues.
@@ -56,7 +56,7 @@ The critical path runs Foundation and auth → Tasks and recurrence → Reminder
 
 ## 15.5 Accelerated plan: Release 1.0 on 25 November 2026 (supersedes 15.3–15.4)
 
-DEC-14 moves Release 1.0 to **25 November 2026**: deployed for real users on web, with Android and iOS through internal builds and no store release. That is 17 days. The plan works because Claude writes most of the code from this specification while Rea acts as analyst, reviewer, tester and operator. Scope is cut to what can be built and tested properly; everything cut is listed and moves to 1.0.1, so no requirement is lost.
+DEC-14 moves Release 1.0 to **25 November 2026**: deployed for real users on web, with Android and iOS through internal builds and no store release. That is 17 days. The plan is feasible because implementation is AI-assisted and driven directly by this specification, while the analyst acts as product owner, reviewer, tester and operator. Scope is cut to what can be built and tested properly; everything cut is listed and moves to 1.0.1, so no requirement is lost.
 
 **Day-by-day plan**
 
@@ -87,14 +87,14 @@ DEC-14 moves Release 1.0 to **25 November 2026**: deployed for real users on web
 
 **Who does what**
 
-| Rea (analyst, product owner, tester) | Claude (developer) |
+| Analyst and product owner | Development (AI-assisted) |
 | --- | --- |
 | Create and own the accounts: GitHub repo, Neon (Frankfurt), Render, Brevo (verify sender), Expo, uptime monitor; keep all secrets | Write the backend, web and mobile code, migrations, tests and CI from this spec |
 | Run the survey and recruit 5–10 testers | Keep the spec, RTM and decision register in step with the code |
 | Review every pull request; test each increment on staging | Fix defects raised from testing |
 | Approve gates G0–G5 | Prepare release notes and the audit checklist |
 
-About 3–5 hours a day from Rea is needed for reviews, testing and tester follow-up.
+The analyst role needs about 3–5 hours a day for reviews, testing and tester follow-up.
 
 
 

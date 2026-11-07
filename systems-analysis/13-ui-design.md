@@ -1,6 +1,6 @@
 # 13. UI design
 
-The web app uses a left sidebar and the mobile app a bottom tab bar with a central quick-add button. Both share one design system, so a screen is designed once and adapted. Wireframes are drawn in Figma from the inventory below. The six wireframes in the Phase 1 spec cover screens W-03 to W-08.
+The web app uses a left sidebar and the mobile app a bottom tab bar with a central quick-add button. Both share one design system, so a screen is designed once and adapted. Wireframes are drawn in Figma from the inventory below.
 
 ## 13.1 Navigation
 

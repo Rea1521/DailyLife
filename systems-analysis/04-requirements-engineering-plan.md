@@ -1,6 +1,6 @@
 # 4. Requirements engineering plan
 
-The requirements in Sections 5–8 are a first draft from the analyst's own understanding. They become a baseline only after the elicitation and validation steps below, following Pressman's seven requirements-engineering tasks.
+The requirements in Sections 5–8 are an initial draft based on the problem analysis. They become a baseline only after the elicitation and validation activities below.
 
 | RE task | What happens for DailyLife | Output |
 | --- | --- | --- |

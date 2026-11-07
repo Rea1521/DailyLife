@@ -1,6 +1,6 @@
 # 2. Scope and release plan
 
-Release 1.0 is a usable daily core: accounts, dashboard, tasks, calendar, notes and reminders on web and mobile. Every other idea from the source plans is kept, assigned to a later release, and only built after the release before it is stable. The table is the scope baseline. Changing it goes through change control (Section 17).
+Release 1.0 is a usable daily core: accounts, dashboard, tasks, calendar, notes and reminders on web and mobile. Every other planned capability is assigned to a later release and only built after the release before it is stable. The table is the scope baseline. Changing it goes through change control (Section 17).
 
 | Release | Theme | Modules and features | Platforms |
 | --- | --- | --- | --- |

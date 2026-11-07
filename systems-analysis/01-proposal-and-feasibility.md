@@ -1,6 +1,6 @@
 # 1. Project proposal
 
-DailyLife replaces the four to six separate apps people use to run their day with one connected platform on web, Android and iOS. The section follows the IFM3A Deliverable 1 structure: background, current procedures, problem, solution and benefits, then feasibility.
+DailyLife replaces the four to six separate apps people use to run their day with one connected platform on web, Android and iOS. It covers the background, current procedures, the problem, the proposed solution and its benefits, and feasibility.
 
 ## 1.1 Background
 

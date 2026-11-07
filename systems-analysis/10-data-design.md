@@ -1,6 +1,6 @@
 # 10. Data design
 
-Release 1.0 uses 14 PostgreSQL tables plus a DELETION\_LEDGER (email hash, deleted\_at; Section 8.4) that is not linked to any user row. Compared with the ChatGPT ERD, this design adds recurrence fields, device tokens, password-reset tokens, note categories, a task–event link, in-app notifications and reminder delivery tracking. The duplicate timezone on USER is removed. All keys are UUIDs and all timestamps are TIMESTAMPTZ (stored in UTC).
+Release 1.0 uses 14 PostgreSQL tables plus a DELETION\_LEDGER (email hash, deleted\_at; Section 8.4) that is not linked to any user row. The model covers identity and sessions, the four content modules, recurrence, task–event links, reminder delivery and in-app notifications. The user's timezone is held only in USER\_SETTINGS. All keys are UUIDs and all timestamps are TIMESTAMPTZ (stored in UTC).
 
 ```mermaid
 erDiagram

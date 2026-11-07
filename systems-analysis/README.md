@@ -6,7 +6,7 @@ This folder holds the analysis and design baseline for DailyLife: the **Systems 
 | --- | --- |
 | Version | 0.3 — working draft (not yet the SRS v1.0 baseline) |
 | Owner | Reabetswe Mahlangu — Systems Analyst / Developer |
-| Method | Pressman & Maxim, *Software Engineering: A Practitioner's Approach* (IFM03A3 / IFM03B3) |
+| Standards | ISO/IEC/IEEE 29148-style requirements · UML 2.5 · RFC 5545 · OWASP ASVS Level 1 |
 | Change control | Section 17.3 — raise a Change Request issue; never edit a baselined requirement without one |
 
 ## Inception and scope

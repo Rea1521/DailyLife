@@ -1,6 +1,6 @@
 # 11. Architecture
 
-DailyLife is a layered, modular monolith. Two clients call one versioned REST API, and one Spring Boot deployable holds separate business modules over one PostgreSQL database. The style choice (Pressman's architectural styles) is layered within each module (controller → service → repository) and client–server between apps and API. Microservices are rejected for now: one developer gains nothing from distributed deployment.
+DailyLife is a layered, modular monolith. Two clients call one versioned REST API, and one Spring Boot deployable holds separate business modules over one PostgreSQL database. The architectural style is layered within each module (controller → service → repository) and client–server between apps and API. Microservices are rejected for now: one developer gains nothing from distributed deployment.
 
 ## 11.1 Component view
 
