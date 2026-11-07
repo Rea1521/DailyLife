@@ -1,0 +1,14 @@
+stateDiagram-v2
+    direction LR
+    state "Reminder" as R {
+        [*] --> PENDING
+        PENDING --> SENT : delivered
+        PENDING --> PENDING : retry (attempts+1) / snooze
+        PENDING --> FAILED : all channels failed
+        FAILED --> PENDING : retry next tick
+        PENDING --> MISSED : not sent within 15 min
+        PENDING --> CANCELLED : item completed or deleted
+        SENT --> [*]
+        MISSED --> [*]
+        CANCELLED --> [*]
+    }

@@ -1,0 +1,21 @@
+sequenceDiagram
+    actor G as Guest
+    participant W as Web app
+    participant C as AuthController
+    participant S as AuthService
+    participant R as UserRepository
+    participant DB as PostgreSQL
+    G->>W: Fill name, email, password
+    W->>W: Client validation (Zod)
+    W->>C: POST /api/v1/auth/register
+    C->>C: Bean validation, rate-limit check
+    C->>S: register(request)
+    S->>R: existsByEmail(lowercase email)
+    R->>DB: SELECT
+    DB-->>R: false
+    S->>S: hash password (BCrypt 12)
+    S->>R: save(user + default settings)
+    R->>DB: INSERT app_user, user_settings
+    S-->>C: UserResponse
+    C-->>W: 201 Created + Location
+    W-->>G: Account created, go to login

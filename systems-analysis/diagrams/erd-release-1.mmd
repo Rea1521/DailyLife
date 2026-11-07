@@ -1,0 +1,140 @@
+erDiagram
+    APP_USER ||--|| USER_SETTINGS : configures
+    APP_USER ||--o{ REFRESH_TOKEN : holds
+    APP_USER ||--o{ PASSWORD_RESET_TOKEN : requests
+    APP_USER ||--o{ DEVICE_TOKEN : registers
+    APP_USER ||--o{ TASK_CATEGORY : defines
+    APP_USER ||--o{ TASK : owns
+    APP_USER ||--o{ EVENT : owns
+    APP_USER ||--o{ NOTE_CATEGORY : defines
+    APP_USER ||--o{ NOTE : owns
+    APP_USER ||--o{ NOTIFICATION : receives
+    TASK_CATEGORY |o--o{ TASK : categorises
+    TASK |o--o{ TASK : "parent of"
+    TASK ||--o{ TASK_EVENT_LINK : "linked by"
+    EVENT ||--o{ TASK_EVENT_LINK : "linked by"
+    EVENT |o--o{ EVENT : "exception of"
+    NOTE_CATEGORY |o--o{ NOTE : groups
+    TASK |o--o{ REMINDER : has
+    EVENT |o--o{ REMINDER : has
+    REMINDER |o--o{ NOTIFICATION : produces
+
+    APP_USER {
+        uuid id PK
+        varchar name
+        varchar email UK
+        varchar password_hash
+        varchar status
+        timestamptz deleted_at
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    USER_SETTINGS {
+        uuid user_id PK, FK
+        varchar timezone
+        varchar theme
+        boolean push_enabled
+        boolean email_enabled
+        int default_reminder_minutes
+    }
+    REFRESH_TOKEN {
+        uuid id PK
+        uuid user_id FK
+        uuid family_id
+        varchar token_hash UK
+        timestamptz expires_at
+        timestamptz used_at
+        timestamptz revoked_at
+    }
+    PASSWORD_RESET_TOKEN {
+        uuid id PK
+        uuid user_id FK
+        varchar token_hash UK
+        timestamptz expires_at
+        timestamptz used_at
+    }
+    DEVICE_TOKEN {
+        uuid id PK
+        uuid user_id FK
+        varchar platform
+        varchar fcm_token UK
+        timestamptz last_seen_at
+    }
+    TASK_CATEGORY {
+        uuid id PK
+        uuid user_id FK
+        varchar name
+        varchar color
+    }
+    TASK {
+        uuid id PK
+        uuid user_id FK
+        uuid category_id FK
+        uuid parent_task_id FK
+        uuid series_id
+        varchar title
+        text description
+        varchar priority
+        varchar status
+        timestamptz due_at
+        varchar rrule
+        varchar timezone
+        timestamptz completed_at
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    EVENT {
+        uuid id PK
+        uuid user_id FK
+        uuid recurrence_parent_id FK
+        varchar title
+        text description
+        varchar location
+        timestamptz start_at
+        timestamptz end_at
+        boolean all_day
+        varchar timezone
+        varchar rrule
+        timestamptz recurrence_id
+        boolean cancelled
+    }
+    TASK_EVENT_LINK {
+        uuid task_id PK, FK
+        uuid event_id PK, FK
+    }
+    NOTE_CATEGORY {
+        uuid id PK
+        uuid user_id FK
+        varchar name
+    }
+    NOTE {
+        uuid id PK
+        uuid user_id FK
+        uuid category_id FK
+        varchar title
+        text content
+        boolean pinned
+        tsvector search_vector
+        timestamptz updated_at
+    }
+    REMINDER {
+        uuid id PK
+        uuid user_id FK
+        uuid task_id FK
+        uuid event_id FK
+        int offset_minutes
+        timestamptz remind_at
+        varchar status
+        int attempts
+        timestamptz sent_at
+    }
+    NOTIFICATION {
+        uuid id PK
+        uuid user_id FK
+        uuid reminder_id FK
+        varchar channel
+        varchar title
+        varchar body
+        timestamptz read_at
+        timestamptz created_at
+    }

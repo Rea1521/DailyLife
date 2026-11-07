@@ -1,0 +1,89 @@
+classDiagram
+    class User {
+        +UUID id
+        +String name
+        +String email
+        +register()
+        +updateProfile()
+        +requestDeletion()
+    }
+    class Settings {
+        +ZoneId timezone
+        +Theme theme
+        +boolean pushEnabled
+        +boolean emailEnabled
+    }
+    class Task {
+        +String title
+        +Priority priority
+        +TaskStatus status
+        +Instant dueAt
+        +Instant completedAt
+        +complete()
+        +reopen()
+        +skipOccurrence()
+        +isOverdue(now) boolean
+    }
+    class Category {
+        +String name
+        +String color
+    }
+    class Event {
+        +String title
+        +Instant startAt
+        +Instant endAt
+        +boolean allDay
+        +occurrencesBetween(from, to)
+        +overlaps(other) boolean
+    }
+    class RecurrenceRule {
+        +String rrule
+        +ZoneId zone
+        +next(after) Instant
+        +between(from, to) List
+    }
+    class Note {
+        +String title
+        +String content
+        +boolean pinned
+        +pin()
+    }
+    class Reminder {
+        +int offsetMinutes
+        +Instant remindAt
+        +ReminderStatus status
+        +reschedule(baseTime)
+        +markSent()
+        +cancel()
+    }
+    class Notification {
+        +Channel channel
+        +String title
+        +Instant readAt
+        +markRead()
+    }
+    class Device {
+        +Platform platform
+        +String fcmToken
+    }
+    class NotificationSender {
+        <<interface>>
+        +send(user, notification)
+    }
+    User "1" *-- "1" Settings
+    User "1" --> "*" Task : owns
+    User "1" --> "*" Event : owns
+    User "1" --> "*" Note : owns
+    User "1" --> "*" Category : defines
+    User "1" --> "*" Device : registers
+    Category "0..1" <-- "*" Task
+    Task "1" *-- "*" Task : subtasks
+    Task "*" -- "*" Event : linked
+    Task "1" o-- "0..1" RecurrenceRule
+    Event "1" o-- "0..1" RecurrenceRule
+    Task "1" *-- "*" Reminder
+    Event "1" *-- "*" Reminder
+    Reminder "1" --> "*" Notification : produces
+    NotificationSender <|.. PushSender
+    NotificationSender <|.. EmailSender
+    NotificationSender <|.. InAppSender

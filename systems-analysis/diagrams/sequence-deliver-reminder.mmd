@@ -1,0 +1,23 @@
+sequenceDiagram
+    participant SCH as ReminderScheduler
+    participant RS as ReminderService
+    participant DB as PostgreSQL
+    participant N as NotificationService
+    participant P as PushSender (FCM)
+    participant E as EmailSender
+    loop every 30 s
+        SCH->>RS: dispatchDue(now)
+        RS->>DB: SELECT ... WHERE status='PENDING' AND remind_at<=now FOR UPDATE SKIP LOCKED
+        DB-->>RS: due reminders
+        loop each reminder
+            RS->>N: notify(reminder)
+            N->>DB: INSERT notification (IN_APP)
+            alt push enabled and device registered
+                N->>P: send(tokens, message)
+                P-->>N: ok / invalid token / error
+            else push disabled or failed, email enabled
+                N->>E: send(email, message)
+            end
+            RS->>DB: UPDATE reminder SET status='SENT' or attempts+1
+        end
+    end

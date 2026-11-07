@@ -1,0 +1,18 @@
+flowchart TD
+    A([Start]) --> B[User ticks task]
+    B --> C{Task belongs to user?}
+    C -- no --> C1[404] --> Z([End])
+    C -- yes --> D{Has open subtasks?}
+    D -- yes --> D1{User confirms?}
+    D1 -- no --> Z
+    D1 -- yes --> E
+    D -- no --> E[Set COMPLETED and completedAt]
+    E --> F[Cancel pending reminders]
+    F --> G{Part of a recurring series?}
+    G -- no --> H[Publish TaskCompleted event]
+    G -- yes --> I[Compute next occurrence from RRULE in series timezone]
+    I --> J{Next occurrence before UNTIL or COUNT?}
+    J -- no --> H
+    J -- yes --> K[Create next task row and copy subtasks, category, reminder offsets]
+    K --> H
+    H --> L[Dashboard counts refresh] --> Z

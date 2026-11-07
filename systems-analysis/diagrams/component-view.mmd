@@ -1,0 +1,27 @@
+flowchart LR
+    subgraph Clients
+        WEB["Web app<br/>React + TypeScript"]
+        MOB["Mobile app<br/>React Native + Expo<br/>local notifications"]
+    end
+    subgraph API["Spring Boot backend (one deployable)"]
+        SEC["Security filter<br/>JWT, rate limit, CORS"]
+        AUTH[auth]
+        USER[user + settings]
+        TASKS[tasks]
+        CAL[calendar]
+        NOTES[notes]
+        DASH[dashboard]
+        NOTIF["notifications<br/>reminder timer + senders"]
+        COMMON["common<br/>errors, recurrence, time"]
+    end
+    DB[(PostgreSQL on Neon)]
+    MAIL[Brevo email]
+    WEB -->|HTTPS JSON /api/v1| SEC
+    MOB -->|HTTPS JSON /api/v1| SEC
+    SEC --> AUTH & USER & TASKS & CAL & NOTES & DASH & NOTIF
+    DASH -.->|service interfaces| TASKS & CAL & NOTES & NOTIF
+    TASKS -.-> NOTIF
+    CAL -.-> NOTIF
+    AUTH & USER & TASKS & CAL & NOTES & NOTIF --> DB
+    NOTIF --> MAIL
+    AUTH --> MAIL

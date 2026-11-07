@@ -1,0 +1,26 @@
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+# Env and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+google-services.json
+GoogleService-Info.plist
+# Java / Maven / Gradle
+target/
+build/
+.gradle/
+*.class
+# Node / React / Expo
+node_modules/
+dist/
+coverage/
+.expo/
+web-build/
+*.log

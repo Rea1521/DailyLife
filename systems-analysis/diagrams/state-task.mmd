@@ -1,0 +1,13 @@
+stateDiagram-v2
+    direction LR
+    state "Task" as T {
+        [*] --> TODO
+        TODO --> IN_PROGRESS : start
+        IN_PROGRESS --> TODO : pause
+        TODO --> COMPLETED : complete
+        IN_PROGRESS --> COMPLETED : complete
+        COMPLETED --> TODO : reopen
+        TODO --> CANCELLED : cancel
+        IN_PROGRESS --> CANCELLED : cancel
+        CANCELLED --> TODO : restore
+    }

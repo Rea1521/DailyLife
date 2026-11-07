@@ -1,0 +1,25 @@
+flowchart TB
+    subgraph Device["User devices"]
+        B["Browser"]
+        P["Android APK (EAS internal build)<br/>iOS via Expo Go + EAS Update"]
+    end
+    subgraph Render["Render – Frankfurt"]
+        STATIC["Static site<br/>web bundle"]
+        APIC["Web service (Docker, free)<br/>Java 21, Spring Boot<br/>in-memory reminder timer"]
+    end
+    subgraph Neon["Neon – Frankfurt"]
+        PG[("PostgreSQL (free)<br/>scales to zero after 5 min")]
+    end
+    subgraph Ext["External services"]
+        E[Brevo email]
+        U["Uptime monitor<br/>pings /actuator/health every 10 min"]
+        X["Expo (EAS Build / Update)"]
+    end
+    B -->|HTTPS| STATIC
+    B -->|HTTPS /api/v1| APIC
+    P -->|HTTPS /api/v1| APIC
+    APIC -->|TLS, pooled| PG
+    APIC --> E
+    U -->|keeps awake, no DB call| APIC
+    X -.->|app updates| P
+    P -.->|local notifications<br/>scheduled on device| P
