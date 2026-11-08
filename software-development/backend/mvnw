@@ -1,0 +1,11 @@
+#!/bin/sh
+# DailyLife Maven wrapper (Linux/macOS). Downloads Apache Maven 3.9.11 once, then runs it.
+set -e
+MVN_VERSION=3.9.11
+MVN_DIR="$HOME/.m2/wrapper/apache-maven-$MVN_VERSION"
+if [ ! -x "$MVN_DIR/bin/mvn" ]; then
+  echo "Downloading Apache Maven $MVN_VERSION ..."
+  mkdir -p "$HOME/.m2/wrapper"
+  curl -fsSL "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/$MVN_VERSION/apache-maven-$MVN_VERSION-bin.tar.gz" | tar -xz -C "$HOME/.m2/wrapper"
+fi
+exec "$MVN_DIR/bin/mvn" "$@"

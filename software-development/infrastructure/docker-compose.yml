@@ -1,0 +1,27 @@
+# Local development services for DailyLife.
+#   docker compose -f software-development/infrastructure/docker-compose.yml up -d
+# PostgreSQL: localhost:5432 (dailylife / dailylife)   Mailpit inbox: http://localhost:8025
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: dailylife
+      POSTGRES_USER: dailylife
+      POSTGRES_PASSWORD: dailylife
+    ports:
+      - "5432:5432"
+    volumes:
+      - dailylife-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dailylife"]
+      interval: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+volumes:
+  dailylife-pg:

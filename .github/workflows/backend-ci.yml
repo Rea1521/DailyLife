@@ -1,0 +1,32 @@
+# Copy this file to .github/workflows/backend-ci.yml
+name: Backend CI
+
+on:
+  push:
+    branches: [main]
+    paths: ["software-development/backend/**", ".github/workflows/backend-ci.yml"]
+  pull_request:
+    paths: ["software-development/backend/**", ".github/workflows/backend-ci.yml"]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: software-development/backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: software-development/backend/pom.xml
+      - name: Build and test (unit + integration with Testcontainers)
+        run: mvn -B -ntp verify
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports
+          path: software-development/backend/target/surefire-reports
