@@ -99,6 +99,12 @@ public class AuthController {
         return ResponseEntity.noContent().build();
     }
 
+    @PostMapping("/restore-account")
+    public ResponseEntity<MessageResponse> restore(@Valid @RequestBody com.dailylife.auth.dto.RestoreAccountRequest req) {
+        auth.restoreAccount(req.token());
+        return ResponseEntity.ok(new MessageResponse("Your account has been restored. You can sign in again."));
+    }
+
     private ResponseEntity<TokenResponse> respond(AuthService.Session s, boolean mobile) {
         var builder = ResponseEntity.ok();
         if (!mobile) {

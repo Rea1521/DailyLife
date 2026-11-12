@@ -28,6 +28,8 @@ public class UserService {
 
     private final UserRepository users;
     private final UserSettingsRepository settings;
+    private final DeletionLedgerRepository ledger;
+    private final com.dailylife.config.AccountProperties accountProps;
     private final PasswordEncoder encoder;
     private final PasswordPolicy policy;
     private final ApplicationEventPublisher events;
@@ -36,10 +38,13 @@ public class UserService {
     // A fixed hash so login takes the same time whether or not the email exists.
     private final String dummyHash;
 
-    public UserService(UserRepository users, UserSettingsRepository settings, PasswordEncoder encoder,
+    public UserService(UserRepository users, UserSettingsRepository settings, DeletionLedgerRepository ledger,
+                       com.dailylife.config.AccountProperties accountProps, PasswordEncoder encoder,
                        PasswordPolicy policy, ApplicationEventPublisher events, Clock clock) {
         this.users = users;
         this.settings = settings;
+        this.ledger = ledger;
+        this.accountProps = accountProps;
         this.encoder = encoder;
         this.policy = policy;
         this.events = events;
@@ -156,6 +161,51 @@ public class UserService {
         if (req.emailEnabled() != null) s.setEmailEnabled(req.emailEnabled());
         if (req.defaultReminderMinutes() != null) s.setDefaultReminderMinutes(req.defaultReminderMinutes());
         return toResponse(s);
+    }
+
+    /** FR-AUTH-10 / SADS 8.4 step 1. Requires the current password. */
+    @Transactional
+    public void requestDeletion(UUID userId, String password) {
+        AppUser user = load(userId);
+        if (password == null || !encoder.matches(password, user.getPasswordHash())) {
+            throw ApiException.validation("password", "Password is incorrect.");
+        }
+        java.time.Instant now = clock.instant();
+        user.markPendingDeletion(now);
+        events.publishEvent(new AccountDeletionRequestedEvent(userId, now.plus(accountProps.deletionGrace())));
+    }
+
+    /** SADS 8.4 "Cancel": restores an account that is still inside the grace period. */
+    @Transactional
+    public boolean restore(UUID userId) {
+        return users.findById(userId).filter(u -> u.getStatus() == AppUser.Status.PENDING_DELETION).map(u -> {
+            u.restore(clock.instant());
+            return true;
+        }).orElse(false);
+    }
+
+    /** SADS 8.4 "Hard delete": nightly; removes accounts past the grace period and records them in the ledger. */
+    @org.springframework.scheduling.annotation.Scheduled(cron = "0 41 2 * * *")
+    @Transactional
+    public int purgeDeletedAccounts() {
+        java.time.Instant now = clock.instant();
+        java.util.List<AppUser> due = users.findPendingDeletionBefore(now.minus(accountProps.deletionGrace()));
+        for (AppUser u : due) {
+            String hash = sha256(normaliseEmail(u.getEmail()));
+            if (!ledger.existsById(hash)) ledger.save(new DeletionLedgerEntry(hash, now));
+            settings.deleteById(u.getId());
+            users.delete(u);
+        }
+        return due.size();
+    }
+
+    private static String sha256(String value) {
+        try {
+            var md = java.security.MessageDigest.getInstance("SHA-256");
+            return java.util.HexFormat.of().formatHex(md.digest(value.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private void setPassword(AppUser user, String newPassword, String field) {

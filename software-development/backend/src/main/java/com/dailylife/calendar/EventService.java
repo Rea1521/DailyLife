@@ -38,14 +38,16 @@ public class EventService {
     private final TaskEventLinkRepository links;
     private final TaskService tasks;
     private final UserService users;
+    private final org.springframework.context.ApplicationEventPublisher publisher;
     private final Clock clock;
 
     public EventService(EventRepository events, TaskEventLinkRepository links, TaskService tasks, UserService users,
-                        Clock clock) {
+                        org.springframework.context.ApplicationEventPublisher publisher, Clock clock) {
         this.events = events;
         this.links = links;
         this.tasks = tasks;
         this.users = users;
+        this.publisher = publisher;
         this.clock = clock;
     }
 
@@ -115,6 +117,44 @@ public class EventService {
         return tasks.getMany(userId, linkedTaskIds(e.getId()));
     }
 
+    /** The first occurrence of the event starting at or after {@code notBefore}, if any (used by reminders). */
+    @Transactional(readOnly = true)
+    public java.util.Optional<EventResponse> nextOccurrence(UUID userId, UUID eventId, Instant notBefore) {
+        Event master = load(userId, eventId);
+        if (!master.isRecurring()) {
+            return master.getStartAt().isBefore(notBefore) ? java.util.Optional.empty()
+                    : java.util.Optional.of(toResponse(master, null, master.getStartAt(), master.getEndAt(), null, null));
+        }
+        Instant horizon = notBefore.plus(Duration.ofDays(366));
+        return between(userId, notBefore, horizon).stream()
+                .filter(o -> o.id().equals(eventId) && !o.startAt().isBefore(notBefore))
+                .findFirst();
+    }
+
+    /** Every event, series and exception of the user, for the data export (FR-AUTH-09). */
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> exportAll(UUID userId) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (Event e : events.findByUserId(userId)) {
+            Map<String, Object> m = new java.util.LinkedHashMap<>();
+            m.put("id", e.getId());
+            m.put("title", e.getTitle());
+            m.put("description", e.getDescription());
+            m.put("location", e.getLocation());
+            m.put("startAt", e.getStartAt());
+            m.put("endAt", e.getEndAt());
+            m.put("allDay", e.isAllDay());
+            m.put("timezone", e.getTimezone());
+            m.put("rrule", e.getRrule());
+            m.put("exceptionOf", e.getRecurrenceParentId());
+            m.put("occurrenceStart", e.getRecurrenceId());
+            m.put("cancelled", e.isCancelled());
+            m.put("linkedTaskIds", linkedTaskIds(e.getId()));
+            out.add(m);
+        }
+        return out;
+    }
+
     // ---------------------------------------------------------------- commands
 
     @Transactional
@@ -165,10 +205,14 @@ public class EventService {
             master.setRrule(validRule(req.rrule()), now);
         }
         boolean timingChanged = !master.getStartAt().equals(oldStart)
-                || (oldRule != null && !oldRule.equals(master.getRrule()));
+                || !java.util.Objects.equals(oldRule, master.getRrule());
         if (oldRule != null && master.isRecurring() && timingChanged) {
             // Future overrides no longer line up with the new pattern; past ones are kept (SADS 8.3).
             events.deleteExceptionsFrom(master.getId(), now);
+        }
+        if (timingChanged) {
+            events.flush();
+            publisher.publishEvent(new EventTimingChangedEvent(userId, master.getId()));
         }
         return toResponse(master, null, master.getStartAt(), master.getEndAt(), null, conflicts(userId, master));
     }

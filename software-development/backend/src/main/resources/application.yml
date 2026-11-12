@@ -77,6 +77,13 @@ app:
   rate-limit:
     per-ip-per-minute: ${RATE_LIMIT_PER_IP:30}
     per-email-per-minute: 5
+  reminders:
+    scheduler-enabled: true
+    missed-after: PT15M
+    max-attempts: 5
+    resync-interval: PT60M
+  account:
+    deletion-grace: P30D
 
 logging:
   pattern:

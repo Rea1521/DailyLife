@@ -109,7 +109,7 @@ public class AuthService {
         rateLimiter.check("forgot:email:" + normalised, props.rateLimit().perEmailPerMinute());
         users.findActiveIdByEmail(normalised).ifPresent(userId -> {
             Instant now = clock.instant();
-            resetTokens.invalidateAllForUser(userId, now);
+            resetTokens.invalidateAllForUser(userId, now, PasswordResetToken.PASSWORD_RESET);
             String raw = Tokens.newOpaqueToken();
             resetTokens.save(new PasswordResetToken(userId, Tokens.sha256(raw), now,
                     now.plus(props.security().passwordResetTtl())));
@@ -128,10 +128,46 @@ public class AuthService {
     public void resetPassword(String rawToken, String newPassword) {
         Instant now = clock.instant();
         PasswordResetToken token = resetTokens.findByTokenHash(Tokens.sha256(rawToken))
-                .filter(t -> t.isUsable(now))
+                .filter(t -> t.isUsable(now) && PasswordResetToken.PASSWORD_RESET.equals(t.getPurpose()))
                 .orElseThrow(() -> ApiException.badRequest("RESET_LINK_INVALID",
                         "This reset link has expired or was already used. Request a new one."));
         users.resetPassword(token.getUserId(), newPassword);
+        token.markUsed(now);
+    }
+
+    /** SADS 8.4 step 1: revoke every session and email a single-use restore link valid for the grace period. */
+    @EventListener
+    @Transactional
+    public void onAccountDeletionRequested(com.dailylife.user.AccountDeletionRequestedEvent event) {
+        Instant now = clock.instant();
+        refreshTokens.revokeAllForUser(event.userId(), now);
+        resetTokens.invalidateAllForUser(event.userId(), now, PasswordResetToken.PASSWORD_RESET);
+        resetTokens.invalidateAllForUser(event.userId(), now, PasswordResetToken.ACCOUNT_RESTORE);
+        String raw = Tokens.newOpaqueToken();
+        resetTokens.save(new PasswordResetToken(event.userId(), Tokens.sha256(raw), now, event.purgeAfter(),
+                PasswordResetToken.ACCOUNT_RESTORE));
+        String date = java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy")
+                .format(event.purgeAfter().atZone(users.zoneOf(event.userId())));
+        mail.send(users.emailOf(event.userId()), "Your DailyLife account is scheduled for deletion",
+                "Hi " + users.nameOf(event.userId()) + ",\n\n"
+                        + "We received a request to delete your DailyLife account. You have been signed out "
+                        + "everywhere and your reminders are switched off.\n\n"
+                        + "Your account and everything in it will be permanently deleted on " + date + ".\n\n"
+                        + "Changed your mind? Restore your account with this link before then:\n\n"
+                        + props.webBaseUrl() + "/restore-account?token=" + raw + "\n\n- DailyLife");
+    }
+
+    /** SADS 8.4 "Cancel": the restore link reactivates the account; the user then signs in again. */
+    @Transactional
+    public void restoreAccount(String rawToken) {
+        Instant now = clock.instant();
+        PasswordResetToken token = resetTokens.findByTokenHash(Tokens.sha256(rawToken))
+                .filter(t -> t.isUsable(now) && PasswordResetToken.ACCOUNT_RESTORE.equals(t.getPurpose()))
+                .orElseThrow(() -> ApiException.badRequest("RESTORE_LINK_INVALID",
+                        "This restore link has expired or was already used."));
+        if (!users.restore(token.getUserId())) {
+            throw ApiException.badRequest("RESTORE_LINK_INVALID", "This account can no longer be restored.");
+        }
         token.markUsed(now);
     }
 

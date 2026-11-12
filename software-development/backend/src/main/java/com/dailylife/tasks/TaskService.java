@@ -144,6 +144,15 @@ public class TaskService {
         return tasks.findDueBetween(userId, from, to).stream().map(t -> toResponse(t, now, null)).toList();
     }
 
+    /** Every task, subtask and category of the user, for the data export (FR-AUTH-09). */
+    @Transactional(readOnly = true)
+    public Map<String, Object> exportAll(UUID userId) {
+        Instant now = clock.instant();
+        List<TaskResponse> all = tasks.findAll((root, q, cb) -> cb.equal(root.get("userId"), userId),
+                Sort.by("createdAt")).stream().map(t -> toResponse(t, now, null)).toList();
+        return Map.of("taskCategories", listCategories(userId), "tasks", all);
+    }
+
     /** True if the task exists and belongs to the user (used by the calendar to link tasks). */
     @Transactional(readOnly = true)
     public boolean exists(UUID userId, UUID taskId) {
@@ -210,6 +219,7 @@ public class TaskService {
         } else if (req.categoryId() != null) {
             t.setCategoryId(loadCategory(userId, req.categoryId()).getId(), now);
         }
+        Instant oldDue = t.getDueAt();
         if (Boolean.TRUE.equals(req.clearDueAt())) {
             if (t.isRecurring() && !Boolean.TRUE.equals(req.clearRrule())) {
                 throw ApiException.validation("dueAt", "A repeating task needs a due date. Stop the repeat first.");
@@ -218,6 +228,9 @@ public class TaskService {
         } else if (req.dueAt() != null) {
             // For a repeating task this moves only this occurrence; the series keeps its anchor (SADS 8.3).
             t.setDueAt(req.dueAt().toInstant(), now);
+        }
+        if (!java.util.Objects.equals(oldDue, t.getDueAt())) {
+            events.publishEvent(new TaskDueChangedEvent(userId, t.getId(), t.getDueAt()));
         }
         if (Boolean.TRUE.equals(req.clearRrule())) {
             if (t.isRecurring()) t.endSeries(now);
@@ -334,6 +347,8 @@ public class TaskService {
         for (Task sub : tasks.findByParentTaskIdAndUserIdOrderByCreatedAtAsc(done.getId(), userId)) {
             tasks.save(sub.copyAsSubtaskOf(next.getId(), now));
         }
+        tasks.flush();
+        events.publishEvent(new TaskRolledEvent(userId, done.getId(), next.getId(), next.getDueAt()));
         return next;
     }
 

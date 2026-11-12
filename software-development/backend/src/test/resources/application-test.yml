@@ -7,6 +7,9 @@ app:
     per-email-per-minute: 5
   cors:
     allowed-origins: http://localhost:5173
+  reminders:
+    # Tests drive the dispatcher directly with a controllable clock
+    scheduler-enabled: false
 logging:
   level:
     root: WARN

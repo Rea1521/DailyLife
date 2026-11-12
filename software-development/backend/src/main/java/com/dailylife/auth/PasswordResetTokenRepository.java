@@ -12,6 +12,7 @@ interface PasswordResetTokenRepository extends JpaRepository<PasswordResetToken,
     Optional<PasswordResetToken> findByTokenHash(String tokenHash);
 
     @Modifying
-    @Query("update PasswordResetToken t set t.usedAt = :now where t.userId = :userId and t.usedAt is null")
-    int invalidateAllForUser(UUID userId, Instant now);
+    @Query("update PasswordResetToken t set t.usedAt = :now where t.userId = :userId and t.usedAt is null "
+            + "and t.purpose = :purpose")
+    int invalidateAllForUser(UUID userId, Instant now, String purpose);
 }

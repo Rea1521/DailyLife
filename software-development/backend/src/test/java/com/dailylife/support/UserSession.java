@@ -47,6 +47,10 @@ public final class UserSession {
         return send(MockMvcRequestBuilders.delete(path), null);
     }
 
+    public MockHttpServletResponse delete(String path, Object body) throws Exception {
+        return send(MockMvcRequestBuilders.delete(path), body);
+    }
+
     public JsonNode read(MockHttpServletResponse res) throws Exception {
         return json.readTree(res.getContentAsString());
     }

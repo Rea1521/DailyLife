@@ -11,7 +11,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Import(TestMailConfig.class)
+@Import({TestMailConfig.class, TestClockConfig.class})
 public abstract class IntegrationTest {
 
     @ServiceConnection

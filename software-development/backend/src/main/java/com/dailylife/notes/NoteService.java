@@ -49,6 +49,13 @@ public class NoteService {
         return notes.list(userId, true, PageRequest.of(0, limit)).map(NoteService::toResponse).getContent();
     }
 
+    /** Every note of the user, for the data export (FR-AUTH-09). */
+    @Transactional(readOnly = true)
+    public List<NoteResponse> exportAll(UUID userId) {
+        return notes.list(userId, false, org.springframework.data.domain.Pageable.unpaged())
+                .map(NoteService::toResponse).getContent();
+    }
+
     @Transactional(readOnly = true)
     public NoteResponse get(UUID userId, UUID id) {
         return toResponse(load(userId, id));

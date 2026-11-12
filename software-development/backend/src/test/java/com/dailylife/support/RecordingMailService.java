@@ -13,8 +13,19 @@ public class RecordingMailService implements MailService {
 
     private final List<Sent> sent = new CopyOnWriteArrayList<>();
 
+    private volatile boolean failNext;
+
+    /** The next send throws, as if the mail provider were down. */
+    public void failNext() {
+        failNext = true;
+    }
+
     @Override
     public void send(String to, String subject, String textBody) {
+        if (failNext) {
+            failNext = false;
+            throw new IllegalStateException("Simulated mail outage");
+        }
         sent.add(new Sent(to, subject, textBody));
     }
 
@@ -25,6 +36,10 @@ public class RecordingMailService implements MailService {
             }
         }
         return Optional.empty();
+    }
+
+    public long countTo(String to, String subjectPrefix) {
+        return sent.stream().filter(s -> s.to().equalsIgnoreCase(to) && s.subject().startsWith(subjectPrefix)).count();
     }
 
     public long countTo(String to) {

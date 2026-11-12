@@ -2,6 +2,7 @@ package com.dailylife.dashboard;
 
 import com.dailylife.calendar.dto.EventResponse;
 import com.dailylife.notes.dto.NoteResponse;
+import com.dailylife.notifications.dto.ReminderResponse;
 import com.dailylife.tasks.dto.TaskResponse;
 import java.time.LocalDate;
 import java.util.List;
@@ -17,7 +18,7 @@ public record DashboardResponse(
         List<TaskResponse> todayTasks,
         List<TaskResponse> overdueTasks,
         List<EventResponse> upcomingEvents,
-        List<Object> upcomingReminders,
+        List<ReminderResponse> upcomingReminders,
         List<NoteResponse> pinnedNotes,
         boolean partial,
         List<String> unavailable) {

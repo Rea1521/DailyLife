@@ -11,6 +11,8 @@ import org.springframework.data.jpa.repository.Query;
 
 interface EventRepository extends JpaRepository<Event, UUID> {
 
+    List<Event> findByUserId(UUID userId);
+
     @Query("select e from Event e where e.id = :id and e.userId = :userId and e.recurrenceParentId is null")
     Optional<Event> findMaster(UUID id, UUID userId);
 

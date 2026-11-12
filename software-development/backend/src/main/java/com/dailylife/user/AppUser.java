@@ -63,6 +63,20 @@ public class AppUser {
     void changeEmail(String email, Instant now) { this.email = email; this.updatedAt = now; }
     void changePasswordHash(String hash, Instant now) { this.passwordHash = hash; this.updatedAt = now; }
 
+    Instant getDeletedAt() { return deletedAt; }
+
+    void markPendingDeletion(Instant now) {
+        this.status = Status.PENDING_DELETION;
+        this.deletedAt = now;
+        this.updatedAt = now;
+    }
+
+    void restore(Instant now) {
+        this.status = Status.ACTIVE;
+        this.deletedAt = null;
+        this.updatedAt = now;
+    }
+
     public boolean isActive() {
         return status == Status.ACTIVE;
     }

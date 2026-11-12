@@ -4,6 +4,8 @@ import com.dailylife.calendar.EventService;
 import com.dailylife.calendar.dto.EventResponse;
 import com.dailylife.notes.NoteService;
 import com.dailylife.notes.dto.NoteResponse;
+import com.dailylife.notifications.ReminderService;
+import com.dailylife.notifications.dto.ReminderResponse;
 import com.dailylife.tasks.TaskDay;
 import com.dailylife.tasks.TaskService;
 import com.dailylife.user.UserService;
@@ -26,19 +28,22 @@ public class DashboardService {
     private static final Logger log = LoggerFactory.getLogger(DashboardService.class);
     private static final int MAX_EVENTS = 10;
     private static final int MAX_PINNED = 5;
+    private static final int MAX_REMINDERS = 5;
 
     private final UserService users;
     private final TaskService tasks;
     private final EventService events;
     private final NoteService notes;
+    private final ReminderService reminders;
     private final Clock clock;
 
     public DashboardService(UserService users, TaskService tasks, EventService events, NoteService notes,
-                            Clock clock) {
+                            ReminderService reminders, Clock clock) {
         this.users = users;
         this.tasks = tasks;
         this.events = events;
         this.notes = notes;
+        this.reminders = reminders;
         this.clock = clock;
     }
 
@@ -55,16 +60,17 @@ public class DashboardService {
         List<EventResponse> upcoming = section("events", unavailable,
                 () -> events.between(userId, now, tomorrowEnd).stream().limit(MAX_EVENTS).toList());
         List<NoteResponse> pinned = section("notes", unavailable, () -> notes.pinned(userId, MAX_PINNED));
+        List<ReminderResponse> nextReminders = section("reminders", unavailable,
+                () -> reminders.upcoming(userId, MAX_REMINDERS));
 
         DashboardResponse.TaskCounts counts = day == null ? null : new DashboardResponse.TaskCounts(
                 day.dueTodayCount(), day.completedTodayCount(),
                 day.dueTodayCount() - day.completedTodayCount(), day.overdueCount());
 
-        // Reminders join the dashboard in increment 4.
         return new DashboardResponse(date, zone.getId(), counts,
                 day == null ? null : day.dueToday(),
                 day == null ? null : day.overdue(),
-                upcoming, List.of(), pinned,
+                upcoming, nextReminders, pinned,
                 !unavailable.isEmpty(), unavailable);
     }
 

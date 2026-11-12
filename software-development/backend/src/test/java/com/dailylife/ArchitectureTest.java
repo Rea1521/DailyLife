@@ -14,7 +14,8 @@ import org.springframework.data.repository.Repository;
 /** NFR-17: no module reads another module's repositories; modules talk through services. */
 class ArchitectureTest {
 
-    private static final List<String> MODULES = List.of("auth", "user", "tasks", "calendar", "notes", "dashboard");
+    private static final List<String> MODULES = List.of("auth", "user", "tasks", "calendar", "notes", "dashboard",
+            "notifications", "account");
 
     private final JavaClasses classes = new ClassFileImporter()
             .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
