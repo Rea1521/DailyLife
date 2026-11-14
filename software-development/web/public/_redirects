@@ -1,0 +1,2 @@
+# Fallback for hosts that read this file (Render uses the rewrite rules in render.yaml / the dashboard).
+/*  /index.html  200

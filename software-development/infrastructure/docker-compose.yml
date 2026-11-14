@@ -1,6 +1,6 @@
 # Local development services for DailyLife.
 #   docker compose -f software-development/infrastructure/docker-compose.yml up -d
-# PostgreSQL: localhost:5432 (dailylife / dailylife)   Mailpit inbox: http://localhost:8025
+# PostgreSQL: localhost:5440 (dailylife / dailylife)   Mailpit inbox: http://localhost:8025
 services:
   postgres:
     image: postgres:16-alpine
@@ -9,7 +9,7 @@ services:
       POSTGRES_USER: dailylife
       POSTGRES_PASSWORD: dailylife
     ports:
-      - "5432:5432"
+      - "5440:5432"   # 5440 on this machine: 5432 to 5437 are used by other projects
     volumes:
       - dailylife-pg:/var/lib/postgresql/data
     healthcheck:

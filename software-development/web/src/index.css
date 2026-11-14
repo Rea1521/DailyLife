@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+/* Design tokens (approved design, 12 Nov 2026). Dark values override the same variables. */
+@theme {
+  --font-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Space Grotesk", Inter, system-ui, sans-serif;
+
+  --color-bg: #f4f5f7;
+  --color-surface: #ffffff;
+  --color-line: #e3e6eb;
+  --color-line-soft: #eef0f3;
+  --color-line-strong: #c8cdd6;
+  --color-ink: #171a21;
+  --color-muted: #586172;
+  --color-primary: #2f4ac0;
+  --color-primary-hover: #26409f;
+  --color-accent: #2f4ac0;
+  --color-accent-soft: #e9edfb;
+  --color-accent-line: #c9d3f5;
+  --color-accent-ink: #1f3391;
+  --color-warn: #8f3a0a;
+  --color-warn-soft: #fceee4;
+  --color-warn-line: #f3d3bc;
+  --color-chip: #eef0f3;
+  --color-chip-ink: #3a4352;
+  --color-side: #171a21;
+  --color-side-active: #2b3040;
+  --color-side-text: #c9ceda;
+  --color-badge: #f2a15f;
+  --color-today: #f7f8fe;
+}
+
+[data-theme="dark"] {
+  --color-bg: #0f1116;
+  --color-surface: #171a21;
+  --color-line: #2b3040;
+  --color-line-soft: #232733;
+  --color-line-strong: #454c5e;
+  --color-ink: #f1f3f7;
+  --color-muted: #a3abba;
+  --color-primary: #3d58d6;
+  --color-primary-hover: #4b66e2;
+  --color-accent: #9db0ff;
+  --color-accent-soft: #232b4d;
+  --color-accent-line: #36427a;
+  --color-accent-ink: #c5d0ff;
+  --color-warn: #f2a15f;
+  --color-warn-soft: #3a2416;
+  --color-warn-line: #5a3820;
+  --color-chip: #2b3040;
+  --color-chip-ink: #d5dae4;
+  --color-side: #0b0d11;
+  --color-side-active: #232733;
+  --color-today: #1a1e2c;
+  color-scheme: dark;
+}
+
+html, body, #root { height: 100%; }
+body { margin: 0; background: var(--color-bg); color: var(--color-ink); font-family: var(--font-sans); }
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+input[type="checkbox"] { accent-color: var(--color-primary); }
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-line-strong bg-surface px-4 text-sm font-medium text-ink disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn:hover:not(:disabled) { background: var(--color-line-soft); }
+  .btn-primary { @apply border-transparent bg-primary font-semibold text-white; }
+  .btn-primary:hover:not(:disabled) { background: var(--color-primary-hover); }
+  .btn-danger { @apply text-warn; }
+  .btn-ghost { @apply border-transparent bg-transparent text-accent; }
+  .input {
+    @apply min-h-11 w-full rounded-[10px] border border-line-strong bg-surface px-3 text-[15px] text-ink placeholder:text-muted;
+  }
+  textarea.input { @apply py-2.5; }
+  .label { @apply mb-1 block text-sm font-medium text-ink; }
+  .field-error { @apply mt-1 text-sm text-warn; }
+  .card { @apply rounded-[14px] border border-line bg-surface; }
+  .chip { @apply inline-block rounded-full bg-chip px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-chip-ink; }
+  .section-label { @apply text-xs font-semibold tracking-wider uppercase; }
+  .h-display { font-family: var(--font-display); }
+}

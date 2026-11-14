@@ -15,14 +15,14 @@ cd C:\rn\DailyLife
 docker compose -f software-development\infrastructure\docker-compose.yml up -d
 
 cd software-development\backend
-set SMTP_HOST=localhost
-set SMTP_PORT=1025
-mvnw.cmd spring-boot:run
+run-local.cmd
 ```
 
-- API: http://localhost:8080/api/v1
-- Swagger UI: http://localhost:8080/swagger-ui.html
-- Health: http://localhost:8080/actuator/health
+`run-local.cmd` starts the API with the `local` profile (`application-local.yml`): database on port 5440, API on port 8090, email to Mailpit. These ports avoid other projects on the same machine; production still uses `PORT` and the environment variables.
+
+- API: http://localhost:8090/api/v1
+- Swagger UI: http://localhost:8090/swagger-ui.html
+- Health: http://localhost:8090/actuator/health
 - Emails (password reset): http://localhost:8025
 
 `mvnw.cmd` downloads Maven 3.9.11 the first time it runs.

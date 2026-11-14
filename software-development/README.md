@@ -17,4 +17,4 @@ Implementation of the design in [`../systems-analysis`](../systems-analysis). No
 - [ ] OpenAPI updated
 - [ ] Merged by pull request; deployed to staging
 
-Status: **Increment 1 (foundation and auth) written — awaiting first build.**
+Status: **Backend complete (increments 1 to 4). Web app written (12 Nov 2026). Next: mobile app, then deployment.**

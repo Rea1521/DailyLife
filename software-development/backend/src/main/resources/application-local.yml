@@ -1,0 +1,14 @@
+# Local development profile (run-local.cmd). Ports chosen to avoid other projects on the same machine:
+# PostgreSQL 5440 (docker-compose.yml), API 8090, Mailpit SMTP 1025 / inbox http://localhost:8025.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5440/dailylife
+  mail:
+    host: localhost
+    port: 1025
+    properties:
+      mail.smtp.auth: false
+      mail.smtp.starttls.enable: false
+
+server:
+  port: 8090
