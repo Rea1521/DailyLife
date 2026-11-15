@@ -20,5 +20,7 @@ public record TaskResponse(
         Boolean skipped,
         List<TaskResponse> subtasks,
         Instant createdAt,
-        Instant updatedAt) {
+        Instant updatedAt,
+        UUID goalId,
+        Integer estimatedMinutes) {
 }

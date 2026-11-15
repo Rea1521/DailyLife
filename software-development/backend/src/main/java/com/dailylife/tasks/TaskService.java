@@ -179,6 +179,37 @@ public class TaskService {
                 due.size(), completed, overdue.size());
     }
 
+    /** Open top-level tasks that were due before {@code before} (weekly review, planner). */
+    @Transactional(readOnly = true)
+    public List<TaskResponse> overdue(UUID userId, Instant before, int limit) {
+        Instant now = clock.instant();
+        return tasks.findOverdue(userId, before).stream().limit(limit).map(t -> toResponse(t, now, null)).toList();
+    }
+
+    /** Top-level tasks completed in [from, to) (weekly review). */
+    @Transactional(readOnly = true)
+    public List<TaskResponse> completedBetween(UUID userId, Instant from, Instant to) {
+        Instant now = clock.instant();
+        return tasks.findCompletedBetween(userId, from, to).stream().map(t -> toResponse(t, now, null)).toList();
+    }
+
+    /** Tasks linked to a goal (FR-GOAL); the goals module checks that the goal belongs to the user. */
+    @Transactional(readOnly = true)
+    public List<TaskResponse> forGoal(UUID userId, UUID goalId) {
+        Instant now = clock.instant();
+        return tasks.findByGoalIdAndUserIdOrderByCreatedAtAsc(goalId, userId).stream()
+                .map(t -> toResponse(t, now, null)).toList();
+    }
+
+    /** Links a task to a goal, or removes the link when {@code goalId} is null. */
+    @Transactional
+    public TaskResponse setGoal(UUID userId, UUID taskId, UUID goalId) {
+        Instant now = clock.instant();
+        Task t = load(userId, taskId);
+        t.setGoalId(goalId, now);
+        return toResponse(t, now, null);
+    }
+
     // ---------------------------------------------------------------- commands
 
     @Transactional
@@ -190,6 +221,7 @@ public class TaskService {
         if (req.status() != null) t.setStatusOpen(TaskStatus.valueOf(req.status()), now);
         if (req.dueAt() != null) t.setDueAt(req.dueAt().toInstant(), now);
         if (req.categoryId() != null) t.setCategoryId(loadCategory(userId, req.categoryId()).getId(), now);
+        if (req.estimatedMinutes() != null) t.setEstimatedMinutes(req.estimatedMinutes(), now);
         if (req.parentTaskId() != null) {
             attachToParent(userId, t, req.parentTaskId());
         }
@@ -203,7 +235,7 @@ public class TaskService {
     @Transactional
     public TaskResponse createSubtask(UUID userId, UUID parentId, CreateTaskRequest req) {
         CreateTaskRequest sub = new CreateTaskRequest(req.title(), req.description(), req.priority(), req.status(),
-                req.dueAt(), req.categoryId(), parentId, req.rrule());
+                req.dueAt(), req.categoryId(), parentId, req.rrule(), req.estimatedMinutes());
         return create(userId, sub);
     }
 
@@ -214,6 +246,7 @@ public class TaskService {
         if (req.title() != null) t.setTitle(req.title().trim(), now);
         if (req.description() != null) t.setDescription(req.description(), now);
         if (req.priority() != null) t.setPriority(TaskPriority.valueOf(req.priority()), now);
+        if (req.estimatedMinutes() != null) t.setEstimatedMinutes(req.estimatedMinutes(), now);
         if (Boolean.TRUE.equals(req.clearCategory())) {
             t.setCategoryId(null, now);
         } else if (req.categoryId() != null) {
@@ -407,7 +440,7 @@ public class TaskService {
         return new TaskResponse(t.getId(), t.getTitle(), t.getDescription(), t.getPriority().name(),
                 t.getStatus().name(), t.getDueAt(), t.isOverdue(now), t.getCompletedAt(), t.getCategoryId(),
                 t.getParentTaskId(), t.getRrule(), t.getSeriesId(), t.isSkipped() ? Boolean.TRUE : null, subtasks,
-                t.getCreatedAt(), t.getUpdatedAt());
+                t.getCreatedAt(), t.getUpdatedAt(), t.getGoalId(), t.getEstimatedMinutes());
     }
 
     private static CategoryResponse toResponse(TaskCategory c) {

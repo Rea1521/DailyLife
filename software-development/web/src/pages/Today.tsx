@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { useCategories, useDashboard, useTaskMutations } from '../api/hooks';
+import { useCategories, useDashboard, useHabits, useTaskMutations } from '../api/hooks';
 import { useAuth } from '../auth/AuthContext';
 import { useEditors } from '../components/editors';
+import { PlanMyDay } from '../components/PlanMyDay';
 import { TaskRow } from '../components/TaskRow';
+import { HabitWeek } from './Habits';
 import { Empty, ErrorNote, Spinner, useToast } from '../components/ui';
 import { formatLongDate, formatTime, formatWhen, greeting, sameDay } from '../lib/dates';
 
@@ -25,6 +27,8 @@ export function Today() {
   const { create } = useTaskMutations();
   const toast = useToast();
   const [quick, setQuick] = useState('');
+  const [planning, setPlanning] = useState(false);
+  const habits = useHabits();
   const now = new Date();
   const d = dash.data;
   const categoryOf = (id?: string) => categories.data?.find((c) => c.id === id);
@@ -47,8 +51,12 @@ export function Today() {
           <p className="m-0 mb-1 text-sm text-muted">{formatLongDate(now)}</p>
           <h1 className="h-display m-0 text-[32px] font-bold">{greeting(now)}, {user?.name.split(' ')[0]}</h1>
         </div>
-        <button type="button" className="btn btn-primary text-[15px]" onClick={() => editors.newTask()}>+ New task</button>
+        <div className="flex flex-wrap gap-3">
+          <button type="button" className="btn text-[15px]" onClick={() => setPlanning(true)}>Plan my day</button>
+          <button type="button" className="btn btn-primary text-[15px]" onClick={() => editors.newTask()}>+ New task</button>
+        </div>
       </header>
+      {planning && <PlanMyDay onClose={() => setPlanning(false)} />}
 
       {dash.isLoading && <Spinner />}
       {dash.error && <ErrorNote error={dash.error} retry={() => void dash.refetch()} />}
@@ -122,6 +130,26 @@ export function Today() {
                   </ul>
                 ) : <p className="m-0 text-sm text-muted">No events today or tomorrow.</p>}
               </section>
+
+              {habits.data && habits.data.length > 0 && (
+                <section className="card p-5">
+                  <div className="mb-3 flex items-center justify-between">
+                    <h2 className="h-display m-0 text-lg font-semibold">Habits</h2>
+                    <Link to="/habits" className="text-sm font-medium text-accent">Habits</Link>
+                  </div>
+                  <ul className="m-0 flex list-none flex-col gap-4 p-0">
+                    {habits.data.map((h) => (
+                      <li key={h.id}>
+                        <p className="m-0 mb-2 flex justify-between gap-3 text-sm">
+                          <span className="min-w-0 truncate font-medium">{h.name}</span>
+                          <span className="whitespace-nowrap text-muted">{h.currentStreak} {h.streakUnit} in a row</span>
+                        </p>
+                        <HabitWeek habit={h} />
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
 
               <section className="card p-5">
                 <h2 className="h-display m-0 mb-3 text-lg font-semibold">Reminders</h2>

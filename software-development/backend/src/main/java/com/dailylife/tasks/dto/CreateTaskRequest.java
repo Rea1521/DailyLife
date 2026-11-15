@@ -1,6 +1,8 @@
 package com.dailylife.tasks.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.time.OffsetDateTime;
@@ -18,5 +20,7 @@ public record CreateTaskRequest(
         OffsetDateTime dueAt,
         UUID categoryId,
         UUID parentTaskId,
-        @Size(max = 255) String rrule) {
+        @Size(max = 255) String rrule,
+        @Min(value = 5, message = "At least 5 minutes.") @Max(value = 480, message = "At most 8 hours.")
+        Integer estimatedMinutes) {
 }

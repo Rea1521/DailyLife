@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
-import { useSettings, useUnreadCount } from '../api/hooks';
+import { useInbox, useSettings, useUnreadCount } from '../api/hooks';
 import type { CalendarEvent, Theme } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { EditorsContext, type Editors } from './editors';
@@ -20,15 +20,22 @@ export function applyTheme(theme: Theme) {
 
 const NAV = [
   { to: '/', label: 'Today', end: true },
+  { to: '/inbox', label: 'Inbox' },
   { to: '/tasks', label: 'Tasks' },
   { to: '/calendar', label: 'Calendar' },
   { to: '/notes', label: 'Notes' },
+  { to: '/goals', label: 'Goals' },
+  { to: '/habits', label: 'Habits' },
+  { to: '/responsibilities', label: 'Bills and renewals' },
+  { to: '/review', label: 'Weekly review' },
   { to: '/notifications', label: 'Notifications' },
 ];
 
 export function AppLayout() {
   const { user, logout } = useAuth();
   const unread = useUnreadCount();
+  const inbox = useInbox();
+  const badge = (to: string) => (to === '/notifications' ? unread.data?.unread ?? 0 : to === '/inbox' ? inbox.data?.length ?? 0 : 0);
   const settings = useSettings();
   const [open, setOpen] = useState<Open>(null);
   const [online, setOnline] = useState(navigator.onLine);
@@ -81,7 +88,7 @@ export function AppLayout() {
   return (
     <EditorsContext.Provider value={editors}>
       <div className="flex min-h-full flex-wrap bg-bg">
-        <nav aria-label="Main" className="flex max-w-full flex-[1_1_232px] flex-col gap-6 bg-side px-4 py-6 md:sticky md:top-0 md:h-screen md:max-w-[232px]">
+        <nav aria-label="Main" className="flex max-w-full flex-[1_1_232px] flex-col gap-6 bg-side px-4 py-6 md:sticky md:top-0 md:h-screen md:max-w-[232px] md:overflow-y-auto">
           <div className="flex items-center gap-2.5 px-2">
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary" aria-hidden="true">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
@@ -92,9 +99,10 @@ export function AppLayout() {
             {NAV.map((n) => (
               <NavLink key={n.to} to={n.to} end={n.end} className={link}>
                 {n.label}
-                {n.to === '/notifications' && (unread.data?.unread ?? 0) > 0 && (
-                  <span className="ml-3 rounded-full bg-badge px-2 py-0.5 text-xs font-semibold text-[#171a21]" aria-label={`${unread.data!.unread} unread`}>
-                    {unread.data!.unread}
+                {badge(n.to) > 0 && (
+                  <span className="ml-3 rounded-full bg-badge px-2 py-0.5 text-xs font-semibold text-[#171a21]"
+                    aria-label={`${badge(n.to)} ${n.to === '/inbox' ? 'to sort' : 'unread'}`}>
+                    {badge(n.to)}
                   </span>
                 )}
               </NavLink>

@@ -64,6 +64,12 @@ class Task {
     @Column(name = "completed_at")
     private Instant completedAt;
 
+    @Column(name = "goal_id")
+    private UUID goalId;
+
+    @Column(name = "estimated_minutes")
+    private Integer estimatedMinutes;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -96,6 +102,8 @@ class Task {
         t.timezone = timezone;
         t.seriesStart = seriesStart;
         t.occurrenceIndex = occurrenceIndex + 1;
+        t.goalId = goalId;
+        t.estimatedMinutes = estimatedMinutes;
         t.dueAt = nextDue;
         return t;
     }
@@ -125,6 +133,8 @@ class Task {
     int getOccurrenceIndex() { return occurrenceIndex; }
     boolean isSkipped() { return skipped; }
     Instant getCompletedAt() { return completedAt; }
+    UUID getGoalId() { return goalId; }
+    Integer getEstimatedMinutes() { return estimatedMinutes; }
     Instant getCreatedAt() { return createdAt; }
     Instant getUpdatedAt() { return updatedAt; }
 
@@ -140,6 +150,8 @@ class Task {
     void setPriority(TaskPriority priority, Instant now) { this.priority = priority; touch(now); }
     void setCategoryId(UUID categoryId, Instant now) { this.categoryId = categoryId; touch(now); }
     void setParentTaskId(UUID parentTaskId) { this.parentTaskId = parentTaskId; }
+    void setGoalId(UUID goalId, Instant now) { this.goalId = goalId; touch(now); }
+    void setEstimatedMinutes(Integer minutes, Instant now) { this.estimatedMinutes = minutes; touch(now); }
     void setDueAt(Instant dueAt, Instant now) { this.dueAt = dueAt; touch(now); }
 
     void setStatusOpen(TaskStatus status, Instant now) {

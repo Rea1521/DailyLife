@@ -1,8 +1,12 @@
 package com.dailylife.account;
 
 import com.dailylife.calendar.EventService;
+import com.dailylife.goals.GoalService;
+import com.dailylife.habits.HabitService;
+import com.dailylife.inbox.InboxService;
 import com.dailylife.notes.NoteService;
 import com.dailylife.notifications.ReminderService;
+import com.dailylife.responsibilities.ResponsibilityService;
 import com.dailylife.tasks.TaskService;
 import com.dailylife.user.UserService;
 import java.time.Clock;
@@ -23,15 +27,24 @@ public class AccountService {
     private final EventService events;
     private final NoteService notes;
     private final ReminderService reminders;
+    private final GoalService goals;
+    private final HabitService habits;
+    private final InboxService inbox;
+    private final ResponsibilityService responsibilities;
     private final Clock clock;
 
     public AccountService(UserService users, TaskService tasks, EventService events, NoteService notes,
-                          ReminderService reminders, Clock clock) {
+                          ReminderService reminders, GoalService goals, HabitService habits, InboxService inbox,
+                          ResponsibilityService responsibilities, Clock clock) {
         this.users = users;
         this.tasks = tasks;
         this.events = events;
         this.notes = notes;
         this.reminders = reminders;
+        this.goals = goals;
+        this.habits = habits;
+        this.inbox = inbox;
+        this.responsibilities = responsibilities;
         this.clock = clock;
     }
 
@@ -48,6 +61,10 @@ public class AccountService {
         out.put("events", events.exportAll(userId));
         out.put("notes", notes.exportAll(userId));
         out.put("reminders", reminders.exportAll(userId));
+        out.put("goals", goals.list(userId, null));
+        out.put("habits", habits.list(userId, true));
+        out.put("inbox", inbox.exportAll(userId));
+        out.put("responsibilities", responsibilities.list(userId));
         return out;
     }
 

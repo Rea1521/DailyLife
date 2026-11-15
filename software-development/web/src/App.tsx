@@ -4,8 +4,13 @@ import { AppLayout } from './components/AppLayout';
 import { Spinner } from './components/ui';
 import { ForgotPassword, Login, Register, ResetPassword, RestoreAccount } from './pages/AuthPages';
 import { CalendarPage } from './pages/Calendar';
+import { Goals } from './pages/Goals';
+import { Habits } from './pages/Habits';
+import { Inbox } from './pages/Inbox';
 import { Notes } from './pages/Notes';
 import { Notifications } from './pages/Notifications';
+import { Responsibilities } from './pages/Responsibilities';
+import { Review } from './pages/Review';
 import { SettingsPage } from './pages/Settings';
 import { Tasks } from './pages/Tasks';
 import { Today } from './pages/Today';
@@ -41,6 +46,11 @@ export function App() {
         <Route path="/tasks" element={<Tasks />} />
         <Route path="/calendar" element={<CalendarPage />} />
         <Route path="/notes" element={<Notes />} />
+        <Route path="/inbox" element={<Inbox />} />
+        <Route path="/goals" element={<Goals />} />
+        <Route path="/habits" element={<Habits />} />
+        <Route path="/responsibilities" element={<Responsibilities />} />
+        <Route path="/review" element={<Review />} />
         <Route path="/notifications" element={<Notifications />} />
         <Route path="/settings" element={<SettingsPage />} />
       </Route>

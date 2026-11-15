@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { api } from './client';
 import type {
-  AppNotification, CalendarEvent, Category, CompleteTaskResponse, Dashboard, EventInput, Note, Page, Reminder,
-  Settings, Task, TaskInput, User,
+  AppNotification, CalendarEvent, Category, CompleteTaskResponse, Dashboard, DayPlan, EventInput, Goal, GoalStatus, Habit,
+  InboxItem, Note, Page, Reminder, Responsibility, ResponsibilityInput, Settings, Task, TaskInput, User, WeeklyReview,
 } from './types';
 
 // Anything that changes tasks, events or reminders can change the dashboard and each other's lists,
@@ -42,7 +42,7 @@ export function useCategories() {
 
 export function useTaskMutations() {
   const qc = useQueryClient();
-  const done = () => refresh(qc, 'tasks', 'dashboard', 'reminders');
+  const done = () => refresh(qc, 'tasks', 'dashboard', 'reminders', 'goals', 'responsibilities', 'review', 'planner');
   return {
     create: useMutation({
       mutationFn: (v: TaskInput & { parentId?: string }) => {
@@ -129,7 +129,7 @@ export type EventScope = { scope?: 'this' | 'all'; occurrence?: string };
 
 export function useEventMutations() {
   const qc = useQueryClient();
-  const done = () => refresh(qc, 'events', 'dashboard', 'reminders');
+  const done = () => refresh(qc, 'events', 'dashboard', 'reminders', 'planner', 'review');
   return {
     create: useMutation({
       mutationFn: (body: EventInput) => api<CalendarEvent>('/events', { method: 'POST', body }),
@@ -261,4 +261,144 @@ export function useAccountMutations() {
       mutationFn: (password: string) => api('/users/me', { method: 'DELETE', body: { password } }),
     }),
   };
+}
+
+// ---------------------------------------------------------------- goals
+
+export function useGoals() {
+  return useQuery({ queryKey: ['goals'], queryFn: () => api<Goal[]>('/goals') });
+}
+
+export function useGoalMutations() {
+  const qc = useQueryClient();
+  const done = () => refresh(qc, 'goals', 'tasks', 'dashboard', 'review');
+  type Body = { title?: string; description?: string; targetDate?: string; clearTargetDate?: boolean; status?: GoalStatus };
+  return {
+    create: useMutation({ mutationFn: (body: Body) => api<Goal>('/goals', { method: 'POST', body }), onSuccess: done }),
+    update: useMutation({
+      mutationFn: ({ id, ...body }: Body & { id: string }) => api<Goal>(`/goals/${id}`, { method: 'PATCH', body }),
+      onSuccess: done,
+    }),
+    remove: useMutation({ mutationFn: (id: string) => api(`/goals/${id}`, { method: 'DELETE' }), onSuccess: done }),
+    addMilestone: useMutation({
+      mutationFn: ({ id, title }: { id: string; title: string }) => api<Goal>(`/goals/${id}/milestones`, { method: 'POST', body: { title } }),
+      onSuccess: done,
+    }),
+    setMilestone: useMutation({
+      mutationFn: ({ id, milestoneId, done: isDone }: { id: string; milestoneId: string; done: boolean }) =>
+        api<Goal>(`/goals/${id}/milestones/${milestoneId}`, { method: 'PATCH', body: { done: isDone } }),
+      onSuccess: done,
+    }),
+    removeMilestone: useMutation({
+      mutationFn: ({ id, milestoneId }: { id: string; milestoneId: string }) =>
+        api<Goal>(`/goals/${id}/milestones/${milestoneId}`, { method: 'DELETE' }),
+      onSuccess: done,
+    }),
+    addTask: useMutation({
+      mutationFn: ({ id, title }: { id: string; title: string }) => api<Goal>(`/goals/${id}/tasks`, { method: 'POST', body: { title } }),
+      onSuccess: done,
+    }),
+    linkTask: useMutation({
+      mutationFn: ({ id, taskId }: { id: string; taskId: string }) => api<Goal>(`/goals/${id}/tasks/${taskId}`, { method: 'PUT' }),
+      onSuccess: done,
+    }),
+    unlinkTask: useMutation({
+      mutationFn: ({ id, taskId }: { id: string; taskId: string }) => api<Goal>(`/goals/${id}/tasks/${taskId}`, { method: 'DELETE' }),
+      onSuccess: done,
+    }),
+  };
+}
+
+// ---------------------------------------------------------------- habits
+
+export function useHabits(includeArchived = false) {
+  return useQuery({
+    queryKey: ['habits', includeArchived],
+    queryFn: () => api<Habit[]>('/habits', { query: { archived: includeArchived } }),
+  });
+}
+
+export function useHabitMutations() {
+  const qc = useQueryClient();
+  const done = () => refresh(qc, 'habits', 'review');
+  type Body = { name?: string; frequency?: 'DAILY' | 'WEEKLY'; targetPerWeek?: number; archived?: boolean };
+  return {
+    create: useMutation({ mutationFn: (body: Body) => api<Habit>('/habits', { method: 'POST', body }), onSuccess: done }),
+    update: useMutation({
+      mutationFn: ({ id, ...body }: Body & { id: string }) => api<Habit>(`/habits/${id}`, { method: 'PATCH', body }),
+      onSuccess: done,
+    }),
+    remove: useMutation({ mutationFn: (id: string) => api(`/habits/${id}`, { method: 'DELETE' }), onSuccess: done }),
+    check: useMutation({
+      mutationFn: ({ id, date, done: isDone }: { id: string; date: string; done: boolean }) =>
+        api<Habit>(`/habits/${id}/logs/${date}`, { method: isDone ? 'PUT' : 'DELETE' }),
+      onSuccess: done,
+    }),
+  };
+}
+
+// ---------------------------------------------------------------- inbox
+
+export function useInbox() {
+  return useQuery({ queryKey: ['inbox'], queryFn: () => api<InboxItem[]>('/inbox') });
+}
+
+export function useInboxMutations() {
+  const qc = useQueryClient();
+  const done = () => refresh(qc, 'inbox', 'tasks', 'events', 'notes', 'dashboard', 'review');
+  return {
+    capture: useMutation({ mutationFn: (text: string) => api<InboxItem>('/inbox', { method: 'POST', body: { text } }), onSuccess: done }),
+    remove: useMutation({ mutationFn: (id: string) => api(`/inbox/${id}`, { method: 'DELETE' }), onSuccess: done }),
+    convert: useMutation({
+      mutationFn: ({ id, ...body }: { id: string; type: 'TASK' | 'EVENT' | 'NOTE'; dueAt?: string; startAt?: string; endAt?: string }) =>
+        api<InboxItem>(`/inbox/${id}/convert`, { method: 'POST', body }),
+      onSuccess: done,
+    }),
+  };
+}
+
+// ---------------------------------------------------------------- responsibilities
+
+export function useResponsibilities() {
+  return useQuery({ queryKey: ['responsibilities'], queryFn: () => api<Responsibility[]>('/responsibilities') });
+}
+
+export function useResponsibilityMutations() {
+  const qc = useQueryClient();
+  const done = () => refresh(qc, 'responsibilities', 'tasks', 'dashboard', 'reminders', 'review');
+  return {
+    create: useMutation({
+      mutationFn: (body: ResponsibilityInput) => api<Responsibility>('/responsibilities', { method: 'POST', body }),
+      onSuccess: done,
+    }),
+    update: useMutation({
+      mutationFn: ({ id, ...body }: ResponsibilityInput & { id: string }) =>
+        api<Responsibility>(`/responsibilities/${id}`, { method: 'PATCH', body }),
+      onSuccess: done,
+    }),
+    done: useMutation({
+      mutationFn: (id: string) => api<Responsibility>(`/responsibilities/${id}/done`, { method: 'POST' }),
+      onSuccess: done,
+    }),
+    remove: useMutation({ mutationFn: (id: string) => api(`/responsibilities/${id}`, { method: 'DELETE' }), onSuccess: done }),
+  };
+}
+
+// ---------------------------------------------------------------- planner and weekly review
+
+export function useDayPlan(enabled: boolean) {
+  return useQuery({ queryKey: ['planner', 'day'], queryFn: () => api<DayPlan>('/planner/day'), enabled, staleTime: 0 });
+}
+
+export function useAcceptPlan() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (blocks: { taskId: string; startAt: string; endAt: string }[]) =>
+      api<CalendarEvent[]>('/planner/day/accept', { method: 'POST', body: { blocks } }),
+    onSuccess: () => refresh(qc, 'events', 'dashboard', 'planner', 'review'),
+  });
+}
+
+export function useWeeklyReview(date?: string) {
+  return useQuery({ queryKey: ['review', date ?? 'current'], queryFn: () => api<WeeklyReview>('/review/weekly', { query: { date } }) });
 }

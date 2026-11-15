@@ -28,6 +28,14 @@ interface TaskRepository extends JpaRepository<Task, UUID>, JpaSpecificationExec
             + "and t.dueAt < :to and t.status <> com.dailylife.tasks.TaskStatus.CANCELLED order by t.dueAt asc")
     List<Task> findDueBetween(UUID userId, Instant from, Instant to);
 
+    List<Task> findByGoalIdAndUserIdOrderByCreatedAtAsc(UUID goalId, UUID userId);
+
+    /** Top-level tasks completed in [from, to), oldest first (weekly review). */
+    @Query("select t from Task t where t.userId = :userId and t.parentTaskId is null and t.completedAt >= :from "
+            + "and t.completedAt < :to and t.status = com.dailylife.tasks.TaskStatus.COMPLETED "
+            + "order by t.completedAt asc")
+    List<Task> findCompletedBetween(UUID userId, Instant from, Instant to);
+
     /** Open top-level tasks due before {@code before}. */
     @Query("select t from Task t where t.userId = :userId and t.parentTaskId is null and t.dueAt < :before "
             + "and t.status in (com.dailylife.tasks.TaskStatus.TODO, com.dailylife.tasks.TaskStatus.IN_PROGRESS) "

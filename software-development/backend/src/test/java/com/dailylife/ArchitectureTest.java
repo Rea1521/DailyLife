@@ -15,7 +15,8 @@ import org.springframework.data.repository.Repository;
 class ArchitectureTest {
 
     private static final List<String> MODULES = List.of("auth", "user", "tasks", "calendar", "notes", "dashboard",
-            "notifications", "account");
+            "notifications", "account",
+            "goals", "habits", "inbox", "responsibilities", "planner", "review");
 
     private final JavaClasses classes = new ClassFileImporter()
             .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)

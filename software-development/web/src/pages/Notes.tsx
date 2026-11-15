@@ -21,7 +21,7 @@ export function Notes() {
   const selected = items.find((n) => n.id === selectedId);
   const select = (id: string | null) => setParams(id ? { note: id } : {}, { replace: true });
 
-  const add = () => create.mutate({ title: '', content: '' }, {
+  const add = () => create.mutate({ title: 'Untitled note', content: '' }, {
     onSuccess: (n) => select(n.id),
     onError: (e) => toast.show(e.message, { tone: 'warn' }),
   });

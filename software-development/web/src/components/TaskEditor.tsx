@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ApiError } from '../api/client';
 import {
-  useCategories, useCategoryMutations, useReminderMutations, useSettings, useTask, useTaskEvents, useTaskMutations,
+  useCategories, useCategoryMutations, useGoalMutations, useGoals, useReminderMutations, useSettings, useTask, useTaskEvents,
+  useTaskMutations,
 } from '../api/hooks';
 import type { Priority, Task, TaskInput } from '../api/types';
 import { formatWhen, fromLocalInput, offsetLabel, toLocalInput } from '../lib/dates';
@@ -10,12 +11,18 @@ import { RepeatPicker } from './RepeatPicker';
 import { REMINDER_OFFSETS, Reminders } from './Reminders';
 import { ErrorNote, Field, FormError, Sheet, Spinner, useToast } from './ui';
 
-interface Form { title: string; description: string; priority: Priority; due: string; categoryId: string; rrule?: string }
+interface Form {
+  title: string; description: string; priority: Priority; due: string; categoryId: string; rrule?: string;
+  minutes: number | ''; goalId: string;
+}
+const DURATIONS = [15, 30, 45, 60, 90, 120, 180, 240];
 
-const blank = (due?: string): Form => ({ title: '', description: '', priority: 'MEDIUM', due: toLocalInput(due), categoryId: '' });
+const blank = (due?: string): Form => ({
+  title: '', description: '', priority: 'MEDIUM', due: toLocalInput(due), categoryId: '', minutes: '', goalId: '',
+});
 const fromTask = (t: Task): Form => ({
   title: t.title, description: t.description ?? '', priority: t.priority, due: toLocalInput(t.dueAt),
-  categoryId: t.categoryId ?? '', rrule: t.rrule,
+  categoryId: t.categoryId ?? '', rrule: t.rrule, minutes: t.estimatedMinutes ?? '', goalId: t.goalId ?? '',
 });
 
 /** W-05: create or edit a task; when editing, also subtasks, reminders and linked events. */
@@ -27,6 +34,8 @@ export function TaskEditor({ id, defaults, onClose }: { id?: string; defaults?: 
   const categoryMutations = useCategoryMutations();
   const { create, update, complete, reopen, skip, remove } = useTaskMutations();
   const reminders = useReminderMutations();
+  const goals = useGoals();
+  const goalMutations = useGoalMutations();
   const toast = useToast();
 
   const [form, setForm] = useState<Form>(() => blank(defaults?.dueAt));
@@ -50,7 +59,9 @@ export function TaskEditor({ id, defaults, onClose }: { id?: string; defaults?: 
         const created = await create.mutateAsync({
           title: form.title.trim(), description: form.description || undefined, priority: form.priority,
           dueAt, categoryId: form.categoryId || undefined, rrule: form.rrule,
+          estimatedMinutes: form.minutes === '' ? undefined : form.minutes,
         });
+        if (form.goalId) await goalMutations.linkTask.mutateAsync({ id: form.goalId, taskId: created.id });
         if (newReminder !== '' && dueAt) {
           try {
             await reminders.create.mutateAsync({ taskId: created.id, offsetMinutes: newReminder });
@@ -66,7 +77,13 @@ export function TaskEditor({ id, defaults, onClose }: { id?: string; defaults?: 
         if (dueAt) body.dueAt = dueAt; else body.clearDueAt = true;
         if (form.categoryId) body.categoryId = form.categoryId; else body.clearCategory = true;
         if (form.rrule) body.rrule = form.rrule; else if (loaded?.rrule) body.clearRrule = true;
+        if (form.minutes !== '') body.estimatedMinutes = form.minutes;
         await update.mutateAsync(body);
+        const oldGoal = loaded?.goalId ?? '';
+        if (form.goalId !== oldGoal) {
+          if (form.goalId) await goalMutations.linkTask.mutateAsync({ id: form.goalId, taskId: id! });
+          else await goalMutations.unlinkTask.mutateAsync({ id: oldGoal, taskId: id! });
+        }
         toast.show('Task saved');
       }
       onClose();
@@ -156,6 +173,22 @@ export function TaskEditor({ id, defaults, onClose }: { id?: string; defaults?: 
                 <button type="button" className="btn" onClick={() => setNewCategory(null)}>Cancel</button>
               </div>
             )}</Field>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field label="Time needed" hint="Used by Plan my day.">{(fid) => (
+                <select id={fid} className="input" value={form.minutes}
+                  onChange={(e) => set({ minutes: e.target.value === '' ? '' : Number(e.target.value) })}>
+                  <option value="">Not set (30 min)</option>
+                  {[...new Set([...DURATIONS, ...(form.minutes === '' ? [] : [form.minutes])])].sort((a, b) => a - b)
+                    .map((m) => <option key={m} value={m}>{m < 60 ? `${m} minutes` : `${m / 60} hour${m === 60 ? '' : 's'}`}</option>)}
+                </select>
+              )}</Field>
+              <Field label="Goal">{(fid) => (
+                <select id={fid} className="input" value={form.goalId} onChange={(e) => set({ goalId: e.target.value })}>
+                  <option value="">No goal</option>
+                  {goals.data?.filter((g) => g.status === 'ACTIVE' || g.id === form.goalId).map((g) => <option key={g.id} value={g.id}>{g.title}</option>)}
+                </select>
+              )}</Field>
+            </div>
             <RepeatPicker value={form.rrule} onChange={(rrule) => set({ rrule })} />
             {form.rrule && !form.due && <p className="field-error m-0">A repeating task needs a due date and time.</p>}
             {!editing && (
