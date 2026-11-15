@@ -17,4 +17,4 @@ Implementation of the design in [`../systems-analysis`](../systems-analysis). No
 - [ ] OpenAPI updated
 - [ ] Merged by pull request; deployed to staging
 
-Status: **Backend complete (increments 1 to 4). Web app written (12 Nov 2026). Next: mobile app, then deployment.**
+Status: **Backend, web app and mobile app written, including the six features added on 14 Nov 2026 (spec v0.4). Next: local testing on a phone, then deployment.**

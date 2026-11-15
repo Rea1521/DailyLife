@@ -1,6 +1,6 @@
 # 10. Data design
 
-Release 1.0 uses 14 PostgreSQL tables plus a DELETION\_LEDGER (email hash, deleted\_at; Section 8.4) that is not linked to any user row. The model covers identity and sessions, the four content modules, recurrence, task–event links, reminder delivery and in-app notifications. The user's timezone is held only in USER\_SETTINGS. All keys are UUIDs and all timestamps are TIMESTAMPTZ (stored in UTC).
+Release 1.0 uses 21 PostgreSQL tables plus a DELETION\_LEDGER (email hash, deleted\_at; Section 8.4) that is not linked to any user row. The model covers identity and sessions, the four content modules, recurrence, task–event links, reminder delivery and in-app notifications. The user's timezone is held only in USER\_SETTINGS. All keys are UUIDs and all timestamps are TIMESTAMPTZ (stored in UTC).
 
 ```mermaid
 erDiagram
@@ -163,12 +163,27 @@ erDiagram
 | REMINDER | Scheduled reminders | check: exactly one of task\_id, event\_id is set; status ∈ {PENDING, SENDING, SENT, FAILED, MISSED, CANCELLED}; delivery-tracking columns per Section 8.2; partial index on (remind\_at) WHERE status = 'PENDING' |
 | NOTIFICATION | In-app notification inbox and delivery record | channel ∈ {PUSH, EMAIL, IN\_APP}; unique (reminder\_id, channel) to prevent duplicates; index (user\_id, read\_at) |
 
+**Tables added on 14 November 2026 (migration V5, DEC-15).** They are not drawn in the diagram above. Every table carries user\_id with ON DELETE CASCADE unless it hangs off a parent that does, so account deletion (8.4) removes them too.
+
+| Table | Purpose | Key constraints and indexes |
+| --- | --- | --- |
+| GOAL | A goal with an optional target date | status ∈ {ACTIVE, ACHIEVED, ARCHIVED}; index (user\_id, status) |
+| GOAL\_MILESTONE | Steps of a goal | goal\_id FK ON DELETE CASCADE; done boolean with done\_at |
+| TASK (changed) | Two new columns | goal\_id FK to GOAL with ON DELETE SET NULL (BR-25); estimated\_minutes between 5 and 480; index on completed\_at for the weekly review |
+| HABIT | A daily or weekly habit | frequency ∈ {DAILY, WEEKLY}; target\_per\_week 1 to 7; archived boolean |
+| HABIT\_LOG | One row per day a habit was done | unique (habit\_id, log\_date) (BR-26); FK ON DELETE CASCADE |
+| INBOX\_ITEM | Captured text waiting to be sorted | processed\_at null while waiting; converted\_type ∈ {TASK, EVENT, NOTE} with converted\_id; partial index on waiting items |
+| RESPONSIBILITY | A bill or renewal: category, amount, notes | task\_id FK to TASK with ON DELETE SET NULL (the backing task, DEC-17); category check constraint; amount ≥ 0 |
+| RESPONSIBILITY\_HISTORY | Each time a responsibility was done or skipped | responsibility\_id FK ON DELETE CASCADE; due\_at, closed\_at, skipped |
+
+The weekly review and the planner store nothing of their own: both are computed from tasks, events, habits, goals and responsibilities on request.
+
 ## 10.2 Reserved for later releases
 
 | Release | Tables |
 | --- | --- |
-| 1.1 | GOAL, GOAL\_MILESTONE, GOAL\_TASK, HABIT, HABIT\_LOG, INBOX\_ITEM, WEEKLY\_REVIEW |
-| 2.0 | SHOPPING\_LIST, SHOPPING\_ITEM, SHOPPING\_TEMPLATE, RESPONSIBILITY, RESPONSIBILITY\_LOG, HOUSEHOLD, HOUSEHOLD\_MEMBER, HOUSEHOLD\_INVITE, HOUSEHOLD\_TASK, TIMELINE\_ENTRY, ACHIEVEMENT, DECISION |
+| 1.1 | WEEKLY\_REVIEW (stored weekly summaries, only if the summary email needs them) |
+| 2.0 | SHOPPING\_LIST, SHOPPING\_ITEM, SHOPPING\_TEMPLATE, HOUSEHOLD, HOUSEHOLD\_MEMBER, HOUSEHOLD\_INVITE, HOUSEHOLD\_TASK, TIMELINE\_ENTRY, ACHIEVEMENT, DECISION |
 | 3.0 | AUTOMATION\_RULE, ENTITY\_LINK (generic cross-module links), DOCUMENT (encrypted, object-storage key), SCENARIO, SYNC\_CHANGE\_LOG |
 
 Shared data in 2.0 is checked through HOUSEHOLD\_MEMBER membership and role, never by a client-supplied ID alone.

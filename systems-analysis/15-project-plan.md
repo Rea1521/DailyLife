@@ -73,6 +73,19 @@ DEC-14 moves Release 1.0 to **25 November 2026**: deployed for real users on web
 | 22–24 | 6 Hardening and UAT | Security tests (IDOR, rate limits), exit criteria, fixes, release audit | — |
 | 25 | Release 1.0 | Tag v1.0.0, announce to testers | G5 |
 
+**Plan change of 14 November 2026 (DEC-15).** The backend increments and the web app finished ahead of the dates above, so the time gained was spent on the six features brought into Release 1.0. The release date stays 25 November. The mobile increment now carries more scope and is the main schedule risk.
+
+| Dates (Nov 2026) | Work | Status on 15 Nov |
+| --- | --- | --- |
+| 9–12 | Increments 1 to 4: backend core | Done; tests pass locally |
+| 12 | Web app for the daily core | Done; run locally against the API |
+| 14–15 | Increment 4b: Inbox, goals, habits, responsibilities, planner and weekly review on the backend and web | Written; awaiting the local build and test |
+| 15–21 | Increment 5: mobile app for the daily core, then the six added features | Starting |
+| 18–24 | Web beta with testers, in parallel | Not started; needs the deployment |
+| 22–24 | Increment 6: deployment, hardening and UAT | Not started |
+
+**Fallback.** If the mobile app cannot cover all six added features by 22 November, it ships with the daily core plus the Inbox, habits and Plan my day, and the remaining screens follow in 1.0.1. The web app is not affected.
+
 **Moved to Release 1.0.1** (target mid-December 2026)
 
 | Item | Reason |

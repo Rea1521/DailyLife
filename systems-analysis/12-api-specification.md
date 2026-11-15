@@ -1,6 +1,6 @@
 # 12. API specification
 
-Release 1.0 exposes 53 endpoints under /api/v1. All bodies are JSON, all times are ISO-8601 with offset, and all protected endpoints need `Authorization: Bearer <access token>`. The full request and response schemas will live in the generated OpenAPI document. This section is the contract summary.
+Release 1.0 exposes 85 endpoints under /api/v1. All bodies are JSON, all times are ISO-8601 with offset, and all protected endpoints need `Authorization: Bearer <access token>`. The full request and response schemas will live in the generated OpenAPI document. This section is the contract summary.
 
 Refresh-token handling differs by client: a cookie on web, the request body on mobile (Section 11.5).
 
@@ -65,6 +65,45 @@ Refresh-token handling differs by client: a cookie on web, the request body on m
 | Notifications | GET | /notifications?unread=true | In-app inbox |
 | Notifications | POST | /notifications/{id}/read and /notifications/read-all | Mark read |
 | Dashboard | GET | /dashboard/today | Aggregated daily overview |
+
+**Endpoints added in version 0.4**
+
+| Module | Method | Path | Purpose |
+| --- | --- | --- | --- |
+| Auth | POST | /auth/restore-account | Restore an account within the 30-day grace period, using the emailed token (8.4) |
+| Inbox | GET | /inbox | Items waiting to be sorted, newest first |
+| Inbox | POST | /inbox | Capture text |
+| Inbox | PATCH | /inbox/{id} | Edit the text |
+| Inbox | DELETE | /inbox/{id} | Delete |
+| Inbox | POST | /inbox/{id}/convert | Turn into TASK (optional dueAt), EVENT (startAt, endAt) or NOTE; 409 if already sorted |
+| Goals | GET | /goals?status= | List with milestones, linked tasks and progress |
+| Goals | POST | /goals | Create |
+| Goals | GET | /goals/{id} | Get |
+| Goals | PATCH | /goals/{id} | Update title, description, target date or status |
+| Goals | DELETE | /goals/{id} | Delete (linked tasks are kept) |
+| Goals | POST | /goals/{id}/milestones | Add a milestone |
+| Goals | PATCH | /goals/{id}/milestones/{milestoneId} | Rename or tick off |
+| Goals | DELETE | /goals/{id}/milestones/{milestoneId} | Remove |
+| Goals | POST | /goals/{id}/tasks | Create a task under the goal |
+| Goals | PUT | /goals/{id}/tasks/{taskId} | Link an existing task |
+| Goals | DELETE | /goals/{id}/tasks/{taskId} | Unlink |
+| Habits | GET | /habits?archived= | List with streaks, this week's count and recent days |
+| Habits | POST | /habits | Create (DAILY, or WEEKLY with targetPerWeek) |
+| Habits | PATCH | /habits/{id} | Update or archive |
+| Habits | DELETE | /habits/{id} | Delete with its history |
+| Habits | PUT | /habits/{id}/logs/{date} | Check in for a day (idempotent; 422 for a future day) |
+| Habits | DELETE | /habits/{id}/logs/{date} | Undo a check-in |
+| Responsibilities | GET | /responsibilities | List, soonest due first, with history |
+| Responsibilities | POST | /responsibilities | Create with dueAt, optional rrule and reminderDaysBefore |
+| Responsibilities | GET | /responsibilities/{id} | Get |
+| Responsibilities | PATCH | /responsibilities/{id} | Update; a new dueAt reschedules a finished one |
+| Responsibilities | POST | /responsibilities/{id}/done | Mark done; 409 if nothing is scheduled |
+| Responsibilities | DELETE | /responsibilities/{id} | Delete with its open task |
+| Planner | GET | /planner/day?date= | Suggested schedule: blocks and unscheduled tasks; saves nothing |
+| Planner | POST | /planner/day/accept | Save chosen blocks as events linked to their tasks |
+| Review | GET | /review/weekly?date= | Weekly review for the week containing the date (default: this week) |
+
+Tasks also accept and return estimatedMinutes, and return goalId.
 
 ## 12.3 Example: dashboard response
 

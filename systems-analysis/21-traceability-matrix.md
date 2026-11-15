@@ -31,6 +31,17 @@ Every Release 1.0 requirement traces forward to a use case, a design element, a 
 | NFR-13–16 | — | Section 13 | web, mobile | Usability, axe, device matrix | Not started |
 | NFR-17–19, 22 | — | Sections 11, 17 | all | CI gates | Not started |
 
+**Features added in version 0.4**
+
+| Requirements | Story | Design | Module | Tests | Status |
+| --- | --- | --- | --- | --- | --- |
+| FR-INBOX-01–04 | US-INBOX-01 | INBOX\_ITEM; W-13; BR-22 | inbox | TC-L01, L02 | Backend and web written; awaiting local test |
+| FR-GOAL-01–06 | US-GOAL-01 | GOAL, GOAL\_MILESTONE, TASK.goal\_id; W-14; BR-24, 25 | goals, tasks | TC-L03–L05 | Backend and web written; awaiting local test |
+| FR-HAB-01–05 | US-HAB-01 | HABIT, HABIT\_LOG; W-15, W-03; BR-26, 27 | habits | TC-L06–L08 | Backend and web written; awaiting local test |
+| FR-RESP-01–06 | US-RESP-01 | RESPONSIBILITY, RESPONSIBILITY\_HISTORY; W-16; BR-28; DEC-17 | responsibilities, tasks, notifications | TC-L09–L11 | Backend and web written; awaiting local test |
+| FR-PLAN-01–06 | US-PLAN-01 | TASK.estimated\_minutes; W-17; BR-23, 29 | planner, tasks, calendar | TC-L12, L13 | Backend and web written; awaiting local test |
+| FR-REVIEW-01–04 | US-REVIEW-01 | Computed, no table; W-18; BR-30 | review | TC-L14 | Backend and web written; awaiting local test |
+
 
 
 ---

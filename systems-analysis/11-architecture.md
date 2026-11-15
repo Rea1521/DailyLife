@@ -36,6 +36,8 @@ flowchart LR
 
 The dashboard owns no tables. It composes data through the other modules' public service interfaces. No module reads another module's repository; an ArchUnit test enforces this in CI.
 
+**Modules added on 14 November 2026.** Six packages join the monolith: inbox, goals, habits, responsibilities, planner and review. They follow the same rule as the others: a module uses another module only through its public service or its events, never its repositories (checked by an architecture test). The inbox calls the task, event and note services to convert an item. Goals call the task service for linked tasks. Responsibilities create a backing task and listen to the task module's "rolled" and "closed" events to keep their history. The planner reads tasks and events and holds its scheduling rule in one class with no database access, so it is unit-tested on its own. The review only reads from the other modules.
+
 ## 11.2 Deployment view
 
 ```mermaid

@@ -1,6 +1,6 @@
 # 5. Functional requirements
 
-Release 1.0 has 54 functional requirements: 44 Must, 8 Should and 2 Could. Each uses "The system shall…" and is testable. Release 1.1+ requirements are listed at feature level and are refined before their release starts.
+Release 1.0 has 85 functional requirements: 65 Must, 18 Should and 2 Could. Each uses "The system shall…" and is testable. Release 1.1+ requirements are listed at feature level and are refined before their release starts.
 
 ## 5.1 Authentication and account (AUTH)
 
@@ -86,13 +86,74 @@ Release 1.0 has 54 functional requirements: 44 Must, 8 Should and 2 Could. Each 
 | FR-DASH-07 | The dashboard shall let a user complete a task without leaving it. | Must |
 | FR-DASH-08 | Empty dashboard sections shall show guidance for the first action. | Should |
 
-## 5.7 Later releases (feature level)
+## 5.7 Life Inbox (FR-INBOX)
+
+| ID | Requirement | Priority |
+| --- | --- | --- |
+| FR-INBOX-01 | The system shall let a user capture a thought as one line of text (up to 1000 characters). | Must |
+| FR-INBOX-02 | The system shall list unsorted items newest first and show how many are waiting. | Must |
+| FR-INBOX-03 | The system shall turn an item into a task, an event or a note only when the user chooses the type, and then remove it from the inbox. | Must |
+| FR-INBOX-04 | The system shall let a user edit or delete an unsorted item. | Should |
+
+## 5.8 Goals (FR-GOAL)
+
+| ID | Requirement | Priority |
+| --- | --- | --- |
+| FR-GOAL-01 | The system shall let a user create, edit and delete a goal with a title, a description and an optional target date. | Must |
+| FR-GOAL-02 | The system shall let a user add, tick off and remove milestones on a goal. | Must |
+| FR-GOAL-03 | The system shall let a user link and unlink existing tasks, and create a new task directly under a goal. | Must |
+| FR-GOAL-04 | The system shall show each goal's progress as a percentage (BR-24). | Must |
+| FR-GOAL-05 | The system shall let a user mark a goal active, achieved or archived. | Should |
+| FR-GOAL-06 | Deleting a goal shall keep its linked tasks (BR-25). | Must |
+
+## 5.9 Habits (FR-HAB)
+
+| ID | Requirement | Priority |
+| --- | --- | --- |
+| FR-HAB-01 | The system shall let a user create a habit that is done every day or a set number of days a week (1 to 7). | Must |
+| FR-HAB-02 | The system shall let a user check a habit in, or undo the check-in, for today or a past day (BR-26). | Must |
+| FR-HAB-03 | The system shall show each habit's current and best streak (BR-27). | Must |
+| FR-HAB-04 | The system shall let a user archive, restore and delete a habit. | Should |
+| FR-HAB-05 | The dashboard shall show active habits with the last seven days for check-in. | Should |
+
+## 5.10 Life Responsibilities Tracker (FR-RESP)
+
+| ID | Requirement | Priority |
+| --- | --- | --- |
+| FR-RESP-01 | The system shall let a user record a responsibility with a name, category, optional amount, notes, next due date and optional repeat rule. | Must |
+| FR-RESP-02 | Each responsibility shall be backed by a task, so it appears in the task list, on the dashboard and in reminders (DEC-17). | Must |
+| FR-RESP-03 | Marking a responsibility done shall record a history entry and move a repeating one to its next due date. | Must |
+| FR-RESP-04 | Completing or skipping the backing task from the task list shall be recorded in the same history (BR-28). | Must |
+| FR-RESP-05 | The system shall let a user set a reminder 0 to 7 days before the due date when creating a responsibility. | Should |
+| FR-RESP-06 | A finished one-off responsibility shall be schedulable again with a new due date; deleting a responsibility shall remove its open task. | Should |
+
+## 5.11 Smart Daily Planner (FR-PLAN)
+
+| ID | Requirement | Priority |
+| --- | --- | --- |
+| FR-PLAN-01 | The system shall suggest a time for each open task that is due on the day or overdue, using the free time between the day's events (BR-29). | Must |
+| FR-PLAN-02 | The system shall place tasks by priority and then due time, finish a task before its due time when a gap allows, and flag it as late when none does. | Must |
+| FR-PLAN-03 | The system shall report tasks that do not fit instead of dropping or overlapping them. | Must |
+| FR-PLAN-04 | The system shall save nothing until the user accepts; each accepted block becomes a calendar event linked to its task (BR-23). | Must |
+| FR-PLAN-05 | The system shall let a user set the time a task needs (5 to 480 minutes); tasks without it count as 30 minutes. | Should |
+| FR-PLAN-06 | A task that already has time blocked on the day shall not be suggested again. | Should |
+
+## 5.12 Weekly life review (FR-REVIEW)
+
+| ID | Requirement | Priority |
+| --- | --- | --- |
+| FR-REVIEW-01 | The system shall summarise a week (BR-30): tasks completed, completed per day, and the change from the week before. | Must |
+| FR-REVIEW-02 | The review shall list open overdue tasks, and the tasks, events and responsibilities coming in the next week. | Must |
+| FR-REVIEW-03 | The review shall show each habit's count against its target with its streak, each active goal's progress, and the number of inbox items waiting. | Should |
+| FR-REVIEW-04 | The system shall let a user view earlier weeks. | Should |
+
+## 5.13 Later releases (feature level)
 
 | Release | Requirement group |
 | --- | --- |
-| 1.1 | FR-GOAL: goals with target date, milestones, progress %, linked tasks · FR-HAB: habits with daily or weekly target, check-ins, streaks, reminders · FR-INBOX: quick capture, convert to task, event, note or reminder on user confirmation · FR-REVIEW: weekly summary of completed, postponed and upcoming items |
-| 2.0 | FR-SHOP: lists, items, quantities, categories, purchased flag, templates · FR-RESP: recurring life responsibilities with history and owner · FR-HH: households, invitations, roles, shared lists, chores · FR-ANL: completion trends, habit consistency, goal progress · FR-TIME: life timeline · FR-EVID: progress evidence and export · FR-DEC: decision journal with revisit reminders |
-| 3.0 | FR-PLAN: suggested daily schedule needing approval · FR-AUTO: user-defined rules (trigger, condition, action) · FR-LINK: cross-module links · FR-BAL: life-area balance observations · FR-VAULT: encrypted document store with expiry reminders · FR-WHATIF: sandboxed scenarios · FR-SYNC: offline edits and conflict resolution |
+| 1.1 | FR-HAB-06: habit reminders · FR-REVIEW-05: weekly summary email · FR-INBOX-05: suggested type for a captured item · FR-PLAN-07: planning hours as a user setting |
+| 2.0 | FR-SHOP: lists, items, quantities, categories, purchased flag, templates · FR-HH: households, invitations, roles, shared lists, chores · FR-ANL: completion trends, habit consistency, goal progress · FR-TIME: life timeline · FR-EVID: progress evidence and export · FR-DEC: decision journal with revisit reminders |
+| 3.0 | FR-AUTO: user-defined rules (trigger, condition, action) · FR-LINK: cross-module links · FR-BAL: life-area balance observations · FR-VAULT: encrypted document store with expiry reminders · FR-WHATIF: sandboxed scenarios · FR-SYNC: offline edits and conflict resolution |
 | 4.0 | FR-AI: natural-language commands that show a preview and need confirmation · FR-CALSYNC: Google and Outlook calendar sync |
 
 

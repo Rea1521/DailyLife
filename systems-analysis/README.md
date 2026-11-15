@@ -4,7 +4,7 @@ This folder holds the analysis and design baseline for DailyLife: the **Systems 
 
 | Item | Value |
 | --- | --- |
-| Version | 0.3 — working draft (not yet the SRS v1.0 baseline) |
+| Version | 0.4 — working draft (not yet the SRS v1.0 baseline) |
 | Owner | Reabetswe Mahlangu — Systems Analyst / Developer |
 | Standards | ISO/IEC/IEEE 29148-style requirements · UML 2.5 · RFC 5545 · OWASP ASVS Level 1 |
 | Change control | Section 17.3 — raise a Change Request issue; never edit a baselined requirement without one |
@@ -69,6 +69,7 @@ All diagrams except the two images are [Mermaid](https://mermaid.js.org) sources
 ## Baseline status
 
 - [x] SADS v0.3 drafted, reviewed and re-planned for 25 Nov 2026
+- [x] SADS v0.4: six features brought into Release 1.0 (DEC-15), 15 Nov 2026
 - [ ] Survey (20+) and interviews (5) completed — Section 4
 - [ ] Wireframes W-01 to W-12 — Section 13
 - [ ] Open decisions DEC-09 to DEC-12 closed — Section 22

@@ -88,6 +88,25 @@ Quality is built in through reviews, automated tests in CI and acceptance testin
 | TC-R17 | Account deletion requested with 3 pending reminders | All 3 cancelled at once; refresh and device tokens revoked |
 | TC-R18 | Events module fails during a dashboard call | 200 with partial: true; tasks and notes sections still returned |
 
+**Test cases for the features added in version 0.4**
+
+| ID | Scenario | Expected result | Req |
+| --- | --- | --- | --- |
+| TC-L01 | Capture three inbox items; convert one each to a task, an event and a note | Each target exists with the captured text; the inbox is empty | FR-INBOX-01–03 |
+| TC-L02 | Convert an item that was already sorted; convert to an event without times | 409; 422 | FR-INBOX-03 |
+| TC-L03 | Goal with 2 milestones and 1 task; tick one milestone, complete the task | Progress 33%, then 67% | FR-GOAL-04, BR-24 |
+| TC-L04 | Link a task, then delete the goal | 204; the task remains with no goal | FR-GOAL-06, BR-25 |
+| TC-L05 | Link another user's task to my goal; open another user's goal | 404; 404 | FR-AUTH-11 |
+| TC-L06 | Check a daily habit in for today and yesterday, then undo today | Streak 1, then 2, then 1; a second check-in for the same day changes nothing | FR-HAB-02, 03, BR-26 |
+| TC-L07 | Check in for tomorrow | 422 | BR-26 |
+| TC-L08 | Streak rules, table-driven: today pending, missed yesterday, weekly target met and missed, week starts Monday | Values match BR-27 | BR-27 |
+| TC-L09 | Monthly responsibility with a reminder 1 day before; mark done | Backing task and reminder exist; history has 1 entry; next due is a month later; the reminder follows the new task | FR-RESP-01–05 |
+| TC-L10 | Skip the backing task from the task list; then delete the responsibility | History gains a skipped entry; the open task is deleted | FR-RESP-04, 06, BR-28 |
+| TC-L11 | One-off responsibility: mark done twice; then set a new due date | Second attempt 409; it is scheduled again | FR-RESP-06 |
+| TC-L12 | Planner rule, table-driven: around events, before a due time, late flag, no room, ended day | Placements match BR-29; nothing overlaps | FR-PLAN-01–03, BR-29 |
+| TC-L13 | Suggest a plan with a lecture 09:00–11:00 and a 60-minute task; accept it; suggest again | Block is 60 minutes and clear of the lecture; nothing saved before accepting; afterwards an event is linked to the task and it is not suggested again | FR-PLAN-01, 04, 06 |
+| TC-L14 | Weekly review after completing 1 task, with a habit, a goal, an inbox item and a responsibility due | Completed 1; per-day counts sum to 1; each section lists its item; the week before shows 0 and is not current | FR-REVIEW-01–04, BR-30 |
+
 ## 18.4 Exit criteria for Release 1.0
 
 - All Must test cases pass, with no open S1 or S2 defects.

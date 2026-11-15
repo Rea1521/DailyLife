@@ -27,8 +27,8 @@ These rules are the decisions developers must not guess. Each is enforced in the
 | BR-19 | Auth | A password change or reset revokes every refresh token for the user. |
 | BR-20 | Account deletion | Account deletion follows the step-by-step policy in Section 8.4. |
 | BR-21 | Timezone | The user's timezone lives only in USER\_SETTINGS (single source). The default is detected from the client at registration, falling back to Africa/Johannesburg. |
-| BR-22 | Inbox (1.1) | Captured text is never auto-filed. The system may suggest a type; the user confirms before anything is created. |
-| BR-23 | Planner and AI (3.0+) | Suggested schedules or AI-created actions are previews; nothing changes the user's data without explicit confirmation. |
+| BR-22 | Inbox | Captured text is never auto-filed. The system may suggest a type; the user confirms before anything is created. |
+| BR-23 | Planner and AI | Suggested schedules or AI-created actions are previews; nothing changes the user's data without explicit confirmation. |
 
 ## 8.2 Reminder delivery guarantees
 
@@ -62,7 +62,7 @@ REMINDER gains `picked_at`, `accepted_at`, `next_attempt_at` and `last_error`; s
 | Completed late | The next occurrence is the first rule date after the *completion time*, not after the old due date, so a daily task completed 3 days late does not create 3 overdue copies |
 | Overdue and unfinished | The current occurrence stays open and shows as overdue. No new occurrence is created until it is completed or skipped, so at most one open occurrence exists per series |
 | Skipped | The occurrence is set CANCELLED with skipped = true (kept for history and the weekly review), and the next occurrence is created |
-| Edit one occurrence | Tasks: changes apply to the open row only. Events: an exception row with recurrence\_id = original start |
+| Edit one occurrence | Tasks: a due-date change moves only this occurrence (the series keeps its anchor); title, description, priority and category changes apply to this and later occurrences. Events: an exception row with recurrence\_id = original start |
 | Edit the whole series | Changes apply to the series and to the open or future occurrences; past completed tasks and past event exceptions are not changed |
 | Edit this and following (events) | The original series gets UNTIL = the day before; a new series starts on the chosen occurrence |
 | Delete one occurrence | Events: an exception row with cancelled = true (EXDATE). Tasks: same as skip |
@@ -87,6 +87,18 @@ REMINDER gains `picked_at`, `accepted_at`, `next_attempt_at` and `last_error`; s
 ## 8.5 Dashboard degradation
 
 The dashboard calls each module separately and never fails as a whole. If one module errors or takes longer than 800 ms, its section returns `{ "status": "unavailable" }`, the other sections still render, and the client shows "Couldn't load events – retry" in place of that card. The response is 200 with a `partial: true` flag; it is 503 only if authentication or the database itself is down.
+
+## 8.6 Rules for goals, habits, responsibilities, the planner and the weekly review
+
+| ID | Area | Rule |
+| --- | --- | --- |
+| BR-24 | Goal progress | Progress = (finished milestones + completed linked tasks) ÷ (all milestones + linked tasks), rounded to a whole percentage. Cancelled tasks are not counted. A goal with no milestones or tasks shows 0%. |
+| BR-25 | Goal links | A task belongs to at most one goal. Deleting a goal removes the link and never deletes the task. |
+| BR-26 | Habit check-ins | At most one check-in per habit per day. A check-in for a future day is rejected. "Today" is the day in the user's timezone. |
+| BR-27 | Streaks | Daily habit: consecutive days done; today not yet done does not break the streak. Weekly habit: consecutive weeks (Monday to Sunday) that reached the target; the current week does not break the streak until it ends. |
+| BR-28 | Responsibilities | A scheduled responsibility has exactly one open backing task. Completing or skipping that task, from either screen, writes a history entry and moves a repeating responsibility to the next occurrence. Deleting only the task leaves the responsibility unscheduled. |
+| BR-29 | Planner | Planning hours are 07:00 to 21:00 in the user's timezone; for today the plan starts at the next quarter hour. Blocks never overlap a timed event. A task without a set length counts as 30 minutes. Order: priority, then due time. |
+| BR-30 | Weekly review | A week runs Monday 00:00 to the following Monday 00:00 in the user's timezone. "Slipped" means open tasks past their due time, as of now for the current week and as of the week's end for earlier weeks. |
 
 
 

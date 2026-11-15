@@ -1,6 +1,6 @@
 # 7. User stories and acceptance criteria
 
-Release 1.0 is delivered as 18 user stories in 6 epics. Each story becomes a GitHub issue. Acceptance criteria are written as Given–When–Then, and each criterion becomes at least one test case. Story points use a Fibonacci scale (1, 2, 3, 5, 8) and feed the estimate in Section 15.
+Release 1.0 is delivered as 24 user stories in 12 epics. Each story becomes a GitHub issue. Acceptance criteria are written as Given–When–Then, and each criterion becomes at least one test case. Story points use a Fibonacci scale (1, 2, 3, 5, 8) and feed the estimate in Section 15.
 
 | Story | As a… I want… so that… | Pts | Requirements |
 | --- | --- | --- | --- |
@@ -23,7 +23,16 @@ Release 1.0 is delivered as 18 user stories in 6 epics. Each story becomes a Git
 | US-DASH-01 Daily overview | user, see my day at a glance | 5 | FR-DASH-01–05, 08 |
 | US-DASH-02 Quick actions | user, add or complete things from the dashboard | 3 | FR-DASH-06, 07 |
 
-Total: 90 story points.
+Total: 121 story points: 90 for the daily core and 31 for the six stories added on 14 November 2026 (DEC-15), listed below.
+
+| Story | As a… I want… so that… | Pts | Requirements |
+| --- | --- | --- | --- |
+| US-INBOX-01 Capture and sort | user, write a thought down at once and sort it later, so nothing is lost | 3 | FR-INBOX-01–04 |
+| US-GOAL-01 Goals | user, break a goal into milestones and tasks and see my progress | 5 | FR-GOAL-01–06 |
+| US-HAB-01 Habits | user, tick off habits and keep a streak | 5 | FR-HAB-01–05 |
+| US-RESP-01 Bills and renewals | user, track recurring responsibilities so none is forgotten | 5 | FR-RESP-01–06 |
+| US-PLAN-01 Plan my day | user, get a suggested schedule for today's tasks around my events | 8 | FR-PLAN-01–06 |
+| US-REVIEW-01 Weekly review | user, see what I finished, what slipped and what is coming | 5 | FR-REVIEW-01–04 |
 
 ## Acceptance criteria (key stories)
 
@@ -76,6 +85,36 @@ Total: 90 story points.
 
 - Given I have 3 tasks due today (1 completed) and 1 overdue, then the dashboard shows 4 tasks to look at and "1 of 3 done today".
 - Given a new account with no data, then each section shows a prompt to create the first item.
+
+**US-INBOX-01 Capture and sort**
+
+- Given I capture "Renew driver's licence" and choose Task, then a task with that title exists and the inbox no longer lists the item.
+- Given an item that was already sorted, when I try to sort it again, then I get a 409 and nothing is created.
+
+**US-GOAL-01 Goals**
+
+- Given a goal with 2 milestones and 1 linked task, when I tick one milestone and complete the task, then progress shows 67% (2 of 3).
+- Given I delete the goal, then its task still exists and is no longer linked to any goal.
+
+**US-HAB-01 Habits**
+
+- Given a daily habit done yesterday and the day before but not yet today, then the current streak is 2.
+- Given I try to check in for tomorrow, then I get a 422.
+
+**US-RESP-01 Bills and renewals**
+
+- Given "Pay rent" repeating monthly, when I mark it done, then its history has one entry and the next due date is one month later.
+- Given I skip its task from the task list, then the history shows a skipped entry and the responsibility moves to the next due date.
+
+**US-PLAN-01 Plan my day**
+
+- Given a lecture from 09:00 to 11:00 and a 60-minute task due at 12:00, then the suggested block is 60 minutes long, does not overlap the lecture and nothing is saved.
+- Given I accept the block, then a calendar event linked to the task exists and the task is not suggested again that day.
+
+**US-REVIEW-01 Weekly review**
+
+- Given I completed 1 task this week, then the review shows 1 completed and the per-day counts add up to 1.
+- Given I open the week before, then it is not marked as the current week.
 
 
 
